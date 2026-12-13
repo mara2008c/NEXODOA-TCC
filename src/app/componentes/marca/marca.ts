@@ -1,10 +1,14 @@
-import { Component } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [RouterLink],
+  imports: [NgTemplateOutlet, RouterLink],
   standalone: true,
   selector: 'app-marca',
   templateUrl: './marca.html',
 })
-export class Marca {}
+export class Marca {
+  @Input() clicavel = true;
+  @Input() rota = '/';
+}

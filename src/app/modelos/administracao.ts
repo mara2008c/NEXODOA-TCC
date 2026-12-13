@@ -23,7 +23,14 @@ export interface DoacaoAdministracao {
   cidade: string;
   estado: string;
   category: { id: string; nome: string };
-  doador: { email: string; perfil: 'ADMIN' | 'EMPRESA' | 'PESSOA'; company: { razaoSocial: string } | null };
+  doador: {
+    email: string;
+    perfil:
+      | 'ADMIN'
+      | 'EMPRESA_DOADORA'
+      | 'ORGANIZACAO_RECEPTORA';
+    company: { razaoSocial: string } | null;
+  };
 }
 
 export interface DenunciaAdministracao {

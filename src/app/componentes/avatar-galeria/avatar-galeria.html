@@ -1,0 +1,66 @@
+<section class="galeria-avatar" aria-label="Foto de perfil">
+  <div class="avatar-preview">
+    @if (selecionado(); as animal) {
+      <img [src]="uri(animal)" [alt]="'Prévia do avatar ' + rotulos[animal]" />
+    } @else if (fotoAtual(); as foto) {
+      <img [src]="foto" alt="Foto atual do perfil" />
+    } @else {
+      <img [src]="uri('cat')" alt="Prévia do avatar Gato" />
+    }
+  </div>
+
+  <button class="link-editar-avatar" type="button" (click)="abrirPopover()">
+    Editar foto ou avatar
+  </button>
+
+  @if (popoverAberto()) {
+    <div class="popover-avatar" role="dialog" aria-label="Opções de foto de perfil">
+      <button class="fechar-popover-avatar" type="button" aria-label="Fechar" (click)="fecharPopover()">×</button>
+
+      <label class="opcao-avatar">
+        <input type="file" accept="image/jpeg,image/png,image/webp" (change)="enviarFoto($event)" />
+        <span aria-hidden="true">＋</span>
+        Tirar ou escolher foto
+      </label>
+
+      @if (fotoAtual()) {
+        <button class="opcao-avatar" type="button" [disabled]="salvando()" (click)="removerFoto()">
+          <span aria-hidden="true">−</span>
+          Remover foto atual
+        </button>
+      }
+
+      <button class="opcao-avatar" type="button" [disabled]="salvando()" (click)="selecionarAleatorio()">
+        <span aria-hidden="true">✦</span>
+        Escolher avatar aleatório
+      </button>
+
+      <div class="grade-avatares">
+        @for (animal of animais; track animal) {
+          <button
+            type="button"
+            [class.selecionado]="selecionado() === animal"
+            [attr.aria-pressed]="selecionado() === animal"
+            (click)="selecionar(animal)"
+          >
+            <img [src]="uri(animal)" [alt]="rotulos[animal]" />
+            <span>{{ rotulos[animal] }}</span>
+          </button>
+        }
+      </div>
+
+      <button
+        class="botao botao-destaque"
+        type="button"
+        [disabled]="!selecionado() || salvando()"
+        (click)="confirmar()"
+      >
+        {{ salvando() ? 'Salvando...' : 'Confirmar avatar' }}
+      </button>
+    </div>
+  }
+
+  @if (mensagem()) {
+    <p class="mensagem-avatar" role="status">{{ mensagem() }}</p>
+  }
+</section>

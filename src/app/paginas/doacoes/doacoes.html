@@ -45,6 +45,16 @@
       </select>
     </label>
     <label class="campo">
+      <span class="leitor-tela">Quantidade</span>
+      <input
+        #filtroQuantidade
+        type="search"
+        placeholder="Filtrar quantidade"
+        [value]="quantidadeSelecionada()"
+        (input)="atualizarQuantidade(filtroQuantidade.value)"
+      />
+    </label>
+    <label class="campo">
       <span class="leitor-tela">Estado de conservação</span>
       <select
         #filtroConservacao
@@ -137,7 +147,9 @@
                     }
                     <div><dt>Situação</dt><dd>{{ formatarSituacao(dados.situacao) }}</dd></div>
                   </dl>
-                  @if (autenticacao.usuario()?.perfil === 'EMPRESA') {
+                  @if (
+                    autenticacao.usuario()?.perfil === 'ORGANIZACAO_RECEPTORA'
+                  ) {
                     @if (contatoLinkId() === dados.id && contatoUrl()) {
                       <a class="botao botao-destaque" [href]="contatoUrl()" target="_blank" rel="noopener noreferrer">
                         Abrir conversa no WhatsApp
@@ -149,6 +161,27 @@
                     }
                     @if (erroContato()) {
                       <p role="alert">{{ erroContato() }}</p>
+                    }
+                    @if (solicitacaoFeedback() === dados.id && mensagemSolicitacao()) {
+                      <p role="status">{{ mensagemSolicitacao() }}</p>
+                    } @else if (solicitacaoAberta() !== dados.id) {
+                      <button class="botao botao-contorno" type="button" (click)="abrirSolicitacao(dados.id)">Solicitar doação</button>
+                    } @else {
+                      <form (submit)="enviarSolicitacao($event, dados.id, quantidadeSolicitacao.valueAsNumber, mensagemSolicitacaoTexto.value)">
+                        <label class="campo">
+                          <span>Quantidade solicitada</span>
+                          <input #quantidadeSolicitacao type="number" min="1" step="1" value="1" required />
+                        </label>
+                        <label class="campo">
+                          <span>Mensagem</span>
+                          <textarea #mensagemSolicitacaoTexto maxlength="1000" rows="3"></textarea>
+                        </label>
+                        @if (mensagemSolicitacao()) { <p role="alert">{{ mensagemSolicitacao() }}</p> }
+                        <button class="botao botao-destaque" type="submit" [disabled]="enviandoSolicitacao()">
+                          {{ enviandoSolicitacao() ? 'Enviando…' : 'Enviar solicitação' }}
+                        </button>
+                        <button class="botao botao-contorno" type="button" (click)="solicitacaoAberta.set(null)">Cancelar</button>
+                      </form>
                     }
                   }
                   @if (autenticacao.usuario() && autenticacao.usuario()?.perfil !== 'ADMIN') {

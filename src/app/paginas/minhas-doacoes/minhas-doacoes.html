@@ -16,6 +16,39 @@
   } @else if (doacoes.length === 0) {
     <p role="status">Você ainda não publicou doações.</p>
   } @else {
+    @if (solicitacoes.length > 0) {
+      <section class="cartao-painel historico-notificacoes">
+        <h2>Solicitações de doação</h2>
+        <div class="painel-notificacoes">
+          @for (solicitacao of solicitacoes; track solicitacao.id) {
+            <article class="item-notificacao">
+              <span class="icone-notificacao" aria-hidden="true">{{ solicitacao.situacao === 'CONCLUIDA' ? '✓' : '!' }}</span>
+              <div>
+                <h2>{{ solicitacao.doacaoTitulo || 'Doação' }}</h2>
+                <p>{{ solicitacao.solicitante || 'Organização receptora' }} · {{ solicitacao.quantidadeSolicitada }} unidade(s)</p>
+                @if (solicitacao.mensagem) { <p>{{ solicitacao.mensagem }}</p> }
+                <span class="etiqueta-situacao">{{ rotuloSituacaoSolicitacao(solicitacao.situacao) }}</span>
+                <div class="acoes-item">
+                  @if (solicitacao.situacao === 'PENDENTE') {
+                    <button class="botao botao-contorno" type="button" (click)="atualizarSolicitacao(solicitacao.id, 'APROVADA')">Aprovar</button>
+                    <button class="botao botao-contorno" type="button" (click)="atualizarSolicitacao(solicitacao.id, 'RECUSADA')">Recusar</button>
+                  }
+                  @if (solicitacao.situacao === 'APROVADA') {
+                    <button class="botao botao-contorno" type="button" (click)="atualizarSolicitacao(solicitacao.id, 'RECEBIDA')">Confirmar recebimento</button>
+                  }
+                  @if (solicitacao.situacao === 'RECEBIDA') {
+                    <button class="botao botao-contorno" type="button" (click)="atualizarSolicitacao(solicitacao.id, 'CONCLUIDA')">Concluir</button>
+                  }
+                  @if (solicitacao.situacao === 'PENDENTE' || solicitacao.situacao === 'APROVADA') {
+                    <button class="botao botao-contorno" type="button" (click)="atualizarSolicitacao(solicitacao.id, 'CANCELADA')">Cancelar</button>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
     <div class="lista-minhas-doacoes">
       @for (doacao of doacoes; track doacao.id) {
         <article class="item-minha-doacao">
@@ -82,6 +115,26 @@
               }
               <button class="botao botao-contorno" type="button" (click)="mudarSituacao(doacao.id, 'CONCLUIDA')">Concluir</button>
               <button class="botao botao-contorno" type="button" (click)="cancelar(doacao.id)">Cancelar doação</button>
+            }
+            <button class="botao botao-contorno" type="button" (click)="alternarHistorico(doacao.id)">
+              {{ historicoAbertoId === doacao.id ? 'Ocultar histórico' : 'Ver histórico' }}
+            </button>
+            @if (historicoAbertoId === doacao.id) {
+              @if (carregandoHistorico) {
+                <p role="status">Carregando histórico…</p>
+              } @else if (historico.length === 0) {
+                <p role="status">Nenhuma alteração registrada.</p>
+              } @else {
+                <ul>
+                  @for (evento of historico; track evento.id) {
+                    <li>
+                      <strong>{{ evento.acao }}</strong>
+                      @if (evento.detalhes) { <span> - {{ evento.detalhes }}</span> }
+                      <small> - {{ evento.criadoEm | date:'dd/MM/yyyy HH:mm' }}</small>
+                    </li>
+                  }
+                </ul>
+              }
             }
           </div>
         </article>

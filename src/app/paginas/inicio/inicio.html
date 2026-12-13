@@ -5,15 +5,19 @@
       Marketplace B2B de doações
     </p>
     <h1>Conexões empresariais por meio de doações</h1>
+    <section class="faixa-convite" aria-labelledby="titulo-convite">
+      <h2 id="titulo-convite">Sua empresa pode doar ou receber produtos hoje</h2>
+      <p>Crie sua conta e comece a publicar doações ou explorar produtos disponíveis.</p>
+      <div class="acoes">
+        <a class="botao botao-claro" routerLink="/cadastro">Criar conta</a>
+        <a class="botao botao-convite-contorno" routerLink="/doacoes">Ver catálogo</a>
+      </div>
+    </section>
     <p class="texto-destaque">
       Uma plataforma que aproxima empresas doadoras e receptoras para
       reaproveitar produtos parados, reduzir desperdício e gerar impacto.
       Simples, organizada e sem intermediação.
     </p>
-    <div class="acoes">
-      <a class="botao botao-destaque" routerLink="/cadastro">Cadastrar minha empresa</a>
-      <a class="botao botao-contorno" routerLink="/doacoes">Explorar catálogo</a>
-    </div>
     <div class="garantias" aria-label="Informações da plataforma">
       <span><span aria-hidden="true">✓</span> Empresas doam e recebem</span>
       <span><span aria-hidden="true">↗</span> Contato direto pelo WhatsApp</span>
@@ -38,55 +42,4 @@
       Conexão direta entre as partes
     </div>
   </aside>
-</section>
-
-<section class="secao secao-etapas" aria-labelledby="titulo-etapas">
-  <div class="cabecalho-secao">
-    <p class="sobretitulo">Como funciona</p>
-    <h2 id="titulo-etapas">Três etapas para reaproveitar produtos</h2>
-    <p>Um fluxo pensado para empresas: sem comunidade, sem negociação em plataforma e sem logística.</p>
-  </div>
-
-  <div class="cartoes">
-    <article class="cartao">
-      <span class="icone-cartao" aria-hidden="true">01</span>
-      <h3>Cadastre a empresa</h3>
-      <p>Informe os dados da empresa para acessar o catálogo e publicar doações.</p>
-    </article>
-    <article class="cartao">
-      <span class="icone-cartao" aria-hidden="true">02</span>
-      <h3>Publique ou encontre</h3>
-      <p>Explore produtos disponíveis ou compartilhe itens para doação.</p>
-    </article>
-    <article class="cartao">
-      <span class="icone-cartao" aria-hidden="true">03</span>
-      <h3>Combine a retirada</h3>
-      <p>Entre em contato diretamente para combinar os próximos passos.</p>
-    </article>
-  </div>
-</section>
-
-<section class="secao secao-categorias" aria-labelledby="titulo-categorias">
-  <div class="cabecalho-secao">
-    <p class="sobretitulo">Categorias</p>
-    <h2 id="titulo-categorias">Produtos que circulam na plataforma</h2>
-    <p>Diferentes categorias de produtos disponíveis para doação entre empresas.</p>
-  </div>
-  <div class="grade-categorias">
-    @for (categoria of categorias; track categoria) {
-      <article class="cartao cartao-categoria">
-        <span class="icone-categoria" aria-hidden="true">✦</span>
-        <h3>{{ categoria }}</h3>
-      </article>
-    }
-  </div>
-</section>
-
-<section class="faixa-convite" aria-labelledby="titulo-convite">
-  <h2 id="titulo-convite">Sua empresa pode doar ou receber produtos hoje</h2>
-  <p>Crie sua conta e comece a publicar doações ou explorar produtos disponíveis.</p>
-  <div class="acoes">
-    <a class="botao botao-claro" routerLink="/cadastro">Criar conta</a>
-    <a class="botao botao-convite-contorno" routerLink="/doacoes">Ver catálogo</a>
-  </div>
 </section>

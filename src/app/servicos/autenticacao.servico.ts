@@ -31,6 +31,39 @@ export class AutenticacaoServico {
       .pipe(tap(({ usuario }) => this.usuario.set(usuario)));
   }
 
+  atualizarAvatar(animal: string): Observable<RespostaAutenticacao> {
+    return this.http
+      .patch<RespostaAutenticacao>(`${urlApi}/usuarios/me/avatar`, { animal })
+      .pipe(tap(({ usuario }) => this.usuario.set(usuario)));
+  }
+
+  atualizarPerfil(dados: { nome: string; telefone: string }): Observable<RespostaAutenticacao> {
+    return this.http
+      .patch<RespostaAutenticacao>(`${urlApi}/usuarios/me`, dados)
+      .pipe(tap(({ usuario }) => this.usuario.set(usuario)));
+  }
+
+  atualizarSenha(senhaAtual: string, novaSenha: string): Observable<{ mensagem: string }> {
+    return this.http.patch<{ mensagem: string }>(`${urlApi}/usuarios/me/senha`, {
+      senhaAtual,
+      novaSenha,
+    });
+  }
+
+  atualizarFoto(arquivo: File): Observable<RespostaAutenticacao> {
+    const dados = new FormData();
+    dados.append('foto', arquivo, arquivo.name);
+    return this.http
+      .post<RespostaAutenticacao>(`${urlApi}/usuarios/me/foto`, dados)
+      .pipe(tap(({ usuario }) => this.usuario.set(usuario)));
+  }
+
+  removerFoto(): Observable<RespostaAutenticacao> {
+    return this.http
+      .delete<RespostaAutenticacao>(`${urlApi}/usuarios/me/foto`)
+      .pipe(tap(({ usuario }) => this.usuario.set(usuario)));
+  }
+
   sair(): Observable<void> {
     return this.http.post<void>(`${urlApi}/auth/sair`, {}).pipe(
       tap(() => this.usuario.set(null)),
@@ -49,6 +82,20 @@ export class AutenticacaoServico {
       token,
       senha,
     });
+  }
+
+  verificarEmail(token: string): Observable<{ mensagem: string }> {
+    return this.http.post<{ mensagem: string }>(
+      `${urlApi}/auth/verificar-email`,
+      { token },
+    );
+  }
+
+  reenviarVerificacao(email: string): Observable<{ mensagem: string }> {
+    return this.http.post<{ mensagem: string }>(
+      `${urlApi}/auth/reenviar-verificacao`,
+      { email },
+    );
   }
 
   mensagemErro(erro: unknown, padrao: string): string {

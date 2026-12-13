@@ -1,0 +1,19 @@
+<section class="recuperacao">
+  <p class="sobretitulo">Verificação de e-mail</p>
+  <h1>Confirme seu endereço eletrônico</h1>
+
+  @if (carregando()) {
+    <p role="status">Confirmando e-mail...</p>
+  }
+  @if (mensagem()) {
+    <p class="aviso-formulario" role="status">{{ mensagem() }}</p>
+  }
+  @if (erro()) {
+    <p class="aviso-formulario" role="alert">{{ erro() }}</p>
+  }
+
+  <div class="acoes-recuperacao">
+    <a class="botao botao-destaque" routerLink="/reenviar-verificacao">Enviar novo link</a>
+    <a class="botao botao-contorno" routerLink="/entrar">Voltar para entrar</a>
+  </div>
+</section>

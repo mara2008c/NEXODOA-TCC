@@ -1,26 +1,11 @@
 <section class="pagina-autenticacao">
-  <div class="autenticacao-introducao">
-    <p class="sobretitulo">Junte-se à plataforma</p>
-    <h1>Crie sua conta NexoDoa</h1>
-    <p>
-      Cadastre-se para publicar produtos para doação ou encontrar itens
-      disponíveis. O acesso é gratuito.
-    </p>
-    <ul class="lista-beneficios">
-      <li>Cadastro gratuito</li>
-      <li>Empresas doam e recebem</li>
-      <li>Publique produtos para doação</li>
-      <li>Receba avisos por categoria de interesse</li>
-      <li>Contato direto pelo WhatsApp</li>
-    </ul>
-  </div>
-
   <form
     class="cartao-formulario formulario-cadastro"
     [formGroup]="formulario"
     (ngSubmit)="cadastrar()"
     novalidate
   >
+    <h2>Crie sua conta NexoDoa</h2>
     <label class="rotulo-seletor">Tipo de conta</label>
     <div class="seletor-tipo" role="group" aria-label="Tipo de conta">
       <button
@@ -33,49 +18,30 @@
       </button>
       <button
         type="button"
-        [class.selecionado]="tipoCadastro() === 'pessoa'"
-        [attr.aria-pressed]="tipoCadastro() === 'pessoa'"
-        (click)="selecionarTipo('pessoa')"
+        [class.selecionado]="tipoCadastro() === 'ong'"
+        [attr.aria-pressed]="tipoCadastro() === 'ong'"
+        (click)="selecionarTipo('ong')"
       >
-        Pessoa física
+        ONG
       </button>
     </div>
 
-    @if (tipoCadastro() === 'pessoa') {
-      <p class="aviso-formulario">
-        Pessoas físicas podem publicar produtos para doação, mas não podem
-        receber produtos.
-      </p>
-    }
-
     <div class="grade-formulario">
+      <label class="campo campo-largo">
+        <span>{{ tipoCadastro() === 'empresa' ? 'Nome da empresa' : 'Nome da ONG' }}</span>
+        <input
+          type="text"
+          placeholder="Nome da organização"
+          autocomplete="organization"
+          formControlName="nomeCompleto"
+          [attr.aria-invalid]="mensagemErro(formulario.controls.nomeCompleto) ? 'true' : null"
+        />
+        @if (mensagemErro(formulario.controls.nomeCompleto); as erro) {
+          <small class="erro-validacao" role="alert">{{ erro }}</small>
+        }
+      </label>
+
       @if (tipoCadastro() === 'empresa') {
-        <label class="campo campo-largo">
-          <span>Razão social</span>
-          <input
-            type="text"
-            placeholder="Ex.: Indústria Vale Verde Ltda."
-            autocomplete="organization"
-            formControlName="razaoSocial"
-            [attr.aria-invalid]="mensagemErro(formulario.controls.razaoSocial) ? 'true' : null"
-          />
-          @if (mensagemErro(formulario.controls.razaoSocial); as erro) {
-            <small class="erro-validacao" role="alert">{{ erro }}</small>
-          }
-        </label>
-        <label class="campo">
-          <span>CNPJ</span>
-          <input
-            type="text"
-            placeholder="00.000.000/0000-00"
-            inputmode="numeric"
-            formControlName="cnpj"
-            [attr.aria-invalid]="mensagemErro(formulario.controls.cnpj) ? 'true' : null"
-          />
-          @if (mensagemErro(formulario.controls.cnpj); as erro) {
-            <small class="erro-validacao" role="alert">{{ erro }}</small>
-          }
-        </label>
         <label class="campo">
           <span>Responsável</span>
           <input
@@ -89,19 +55,15 @@
             <small class="erro-validacao" role="alert">{{ erro }}</small>
           }
         </label>
-      } @else {
-        <label class="campo campo-largo">
-          <span>Nome completo</span>
+        <label class="campo">
+          <span>CNPJ <small>(opcional)</small></span>
           <input
             type="text"
-            placeholder="Seu nome completo"
-            autocomplete="name"
-            formControlName="nomeCompleto"
-            [attr.aria-invalid]="mensagemErro(formulario.controls.nomeCompleto) ? 'true' : null"
+            placeholder="00.000.000/0000-00"
+            inputmode="numeric"
+            autocomplete="organization"
+            formControlName="cnpj"
           />
-          @if (mensagemErro(formulario.controls.nomeCompleto); as erro) {
-            <small class="erro-validacao" role="alert">{{ erro }}</small>
-          }
         </label>
       }
 
@@ -131,49 +93,6 @@
           <small class="erro-validacao" role="alert">{{ erro }}</small>
         }
       </label>
-
-      @if (tipoCadastro() === 'empresa') {
-        <label class="campo campo-largo">
-          <span>Endereço</span>
-          <input
-            type="text"
-            placeholder="Rua, número, bairro"
-            autocomplete="street-address"
-            formControlName="endereco"
-            [attr.aria-invalid]="mensagemErro(formulario.controls.endereco) ? 'true' : null"
-          />
-          @if (mensagemErro(formulario.controls.endereco); as erro) {
-            <small class="erro-validacao" role="alert">{{ erro }}</small>
-          }
-        </label>
-        <label class="campo">
-          <span>Cidade</span>
-          <input
-            type="text"
-            placeholder="Ex.: Recife"
-            autocomplete="address-level2"
-            formControlName="cidade"
-            [attr.aria-invalid]="mensagemErro(formulario.controls.cidade) ? 'true' : null"
-          />
-          @if (mensagemErro(formulario.controls.cidade); as erro) {
-            <small class="erro-validacao" role="alert">{{ erro }}</small>
-          }
-        </label>
-        <label class="campo">
-          <span>Estado (UF)</span>
-          <input
-            type="text"
-            placeholder="PE"
-            maxlength="2"
-            autocomplete="address-level1"
-            formControlName="estado"
-            [attr.aria-invalid]="mensagemErro(formulario.controls.estado) ? 'true' : null"
-          />
-          @if (mensagemErro(formulario.controls.estado); as erro) {
-            <small class="erro-validacao" role="alert">{{ erro }}</small>
-          }
-        </label>
-      }
 
       <label class="campo">
         <span>Senha</span>
@@ -225,7 +144,7 @@
       <small class="erro-validacao" role="alert">{{ erro }}</small>
     }
     <button class="botao botao-destaque botao-largo" type="submit" [disabled]="enviando()">
-      {{ enviando() ? 'Criando conta...' : 'Criar ' + (tipoCadastro() === 'empresa' ? 'conta da empresa' : 'minha conta') }}
+      {{ enviando() ? 'Criando conta...' : 'Criar ' + (tipoCadastro() === 'empresa' ? 'conta da empresa' : 'conta da ONG') }}
     </button>
     @if (mensagem()) {
       <p class="aviso-formulario" role="status">{{ mensagem() }}</p>

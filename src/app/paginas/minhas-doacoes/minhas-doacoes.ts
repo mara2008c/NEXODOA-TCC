@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { DoacaoCatalogo, SituacaoDoacao } from '../../modelos/catalogo';
+import { DoacaoCatalogo, HistoricoDoacao, SituacaoDoacao, SolicitacaoDoacao, SituacaoSolicitacao } from '../../modelos/catalogo';
 import { CatalogoServico } from '../../servicos/catalogo.servico';
 
 @Component({
@@ -24,11 +24,16 @@ export class MinhasDoacoes implements OnInit {
   protected carregando = true;
   protected salvando = false;
   protected imagemRemovendoId: string | null = null;
+  protected historicoAbertoId: string | null = null;
+  protected historico: HistoricoDoacao[] = [];
+  protected carregandoHistorico = false;
   protected editandoId: string | null = null;
+  protected solicitacoes: SolicitacaoDoacao[] = [];
   protected erro = '';
 
   async ngOnInit(): Promise<void> {
     await this.carregar();
+    await this.carregarSolicitacoes();
   }
 
   async carregar(): Promise<void> {
@@ -54,6 +59,36 @@ export class MinhasDoacoes implements OnInit {
       quantidade: doacao.quantidade,
     });
     this.erro = '';
+  }
+
+  async carregarSolicitacoes(): Promise<void> {
+    try {
+      this.solicitacoes = await firstValueFrom(this.catalogo.listarSolicitacoes());
+    } catch (erro) {
+      this.erro = this.catalogo.mensagemErro(erro, 'Não foi possível carregar as solicitações.');
+    }
+  }
+
+  async atualizarSolicitacao(id: string, situacao: SituacaoSolicitacao): Promise<void> {
+    this.erro = '';
+    try {
+      const atualizada = await firstValueFrom(this.catalogo.atualizarSituacaoSolicitacao(id, situacao));
+      this.solicitacoes = this.solicitacoes.map((solicitacao) => solicitacao.id === id ? atualizada : solicitacao);
+    } catch (erro) {
+      this.erro = this.catalogo.mensagemErro(erro, 'Não foi possível atualizar a solicitação.');
+    }
+  }
+
+  rotuloSituacaoSolicitacao(situacao: SituacaoSolicitacao): string {
+    const rotulos: Record<SituacaoSolicitacao, string> = {
+      PENDENTE: 'Pendente',
+      APROVADA: 'Aprovada',
+      RECUSADA: 'Recusada',
+      CANCELADA: 'Cancelada',
+      RECEBIDA: 'Recebida',
+      CONCLUIDA: 'Concluída',
+    };
+    return rotulos[situacao];
   }
 
   async salvarEdicao(id: string): Promise<void> {
@@ -95,6 +130,26 @@ export class MinhasDoacoes implements OnInit {
         erro,
         'Não foi possível atualizar a situação.',
       );
+    }
+  }
+
+  async alternarHistorico(id: string): Promise<void> {
+    if (this.historicoAbertoId === id) {
+      this.historicoAbertoId = null;
+      this.historico = [];
+      return;
+    }
+
+    this.historicoAbertoId = id;
+    this.historico = [];
+    this.carregandoHistorico = true;
+    this.erro = '';
+    try {
+      this.historico = await firstValueFrom(this.catalogo.listarHistorico(id));
+    } catch (erro) {
+      this.erro = this.catalogo.mensagemErro(erro, 'Não foi possível carregar o histórico.');
+    } finally {
+      this.carregandoHistorico = false;
     }
   }
 

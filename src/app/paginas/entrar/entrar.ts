@@ -32,24 +32,40 @@ export class Entrar {
       return;
     }
 
+    const voltar = this.rota.snapshot.queryParamMap.get('voltar');
+    const destino = voltar?.startsWith('/') && !voltar.startsWith('//')
+      ? voltar
+      : '/home';
+    this.acessar(
+      this.formulario.controls.email.value,
+      this.formulario.controls.senha.value,
+      destino,
+    );
+  }
+
+  protected entrarComo(tipo: 'usuario' | 'administrador'): void {
+    const administrador = tipo === 'administrador';
+    this.acessar(
+      administrador ? 'admin@nexodoa.local' : 'usuario@nexodoa.local',
+      administrador ? 'Admin123!' : 'Usuario123!',
+      administrador ? '/administracao/painel' : '/home',
+    );
+  }
+
+  private acessar(email: string, senha: string, destino: string): void {
     this.enviando.set(true);
-    this.autenticacao
-      .entrar(this.formulario.controls.email.value, this.formulario.controls.senha.value)
-      .subscribe({
-        next: () => {
-          this.enviando.set(false);
-          const voltar = this.rota.snapshot.queryParamMap.get('voltar');
-          const destino = voltar?.startsWith('/') && !voltar.startsWith('//')
-            ? voltar
-            : '/painel';
-          void this.roteador.navigateByUrl(destino);
-        },
-        error: (erro: unknown) => {
-          this.enviando.set(false);
-          this.mensagem.set(
-            this.autenticacao.mensagemErro(erro, 'Não foi possível entrar. Tente novamente.'),
-          );
-        },
-      });
+    this.mensagem.set('');
+    this.autenticacao.entrar(email, senha).subscribe({
+      next: () => {
+        this.enviando.set(false);
+        void this.roteador.navigateByUrl(destino);
+      },
+      error: (erro: unknown) => {
+        this.enviando.set(false);
+        this.mensagem.set(
+          this.autenticacao.mensagemErro(erro, 'Não foi possível entrar. Tente novamente.'),
+        );
+      },
+    });
   }
 }

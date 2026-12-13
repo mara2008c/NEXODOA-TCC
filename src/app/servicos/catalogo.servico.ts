@@ -7,8 +7,14 @@ import {
   DadosEmpresa,
   DadosNovaDoacao,
   DoacaoCatalogo,
+  HistoricoDoacao,
+  MensagemSolicitacao,
+  NotificacaoInterna,
+  PreferenciasNotificacao,
   NotificacaoDoacao,
+  SolicitacaoDoacao,
   SituacaoDoacao,
+  SituacaoSolicitacao,
 } from '../modelos/catalogo';
 
 export interface FiltrosCatalogo {
@@ -89,6 +95,33 @@ export class CatalogoServico {
     );
   }
 
+  criarSolicitacao(id: string, quantidadeSolicitada: number, mensagem: string): Observable<SolicitacaoDoacao> {
+    return this.http.post<SolicitacaoDoacao>(`${urlApi}/doacoes/${id}/solicitacoes`, {
+      quantidadeSolicitada,
+      mensagem,
+    });
+  }
+
+  listarSolicitacoes(): Observable<SolicitacaoDoacao[]> {
+    return this.http.get<SolicitacaoDoacao[]>(`${urlApi}/solicitacoes`);
+  }
+
+  atualizarSituacaoSolicitacao(id: string, situacao: SituacaoSolicitacao): Observable<SolicitacaoDoacao> {
+    return this.http.patch<SolicitacaoDoacao>(`${urlApi}/solicitacoes/${id}/situacao`, { situacao });
+  }
+
+  listarMensagensSolicitacao(id: string): Observable<MensagemSolicitacao[]> {
+    return this.http.get<MensagemSolicitacao[]>(`${urlApi}/solicitacoes/${id}/mensagens`);
+  }
+
+  enviarMensagemSolicitacao(id: string, mensagem: string): Observable<MensagemSolicitacao> {
+    return this.http.post<MensagemSolicitacao>(`${urlApi}/solicitacoes/${id}/mensagens`, { mensagem });
+  }
+
+  listarHistorico(id: string): Observable<HistoricoDoacao[]> {
+    return this.http.get<HistoricoDoacao[]>(`${urlApi}/doacoes/${id}/historico`);
+  }
+
   obterContato(id: string): Observable<{ url: string }> {
     return this.http.get<{ url: string }>(
       `${urlApi}/doacoes/${id}/contato`,
@@ -137,6 +170,26 @@ export class CatalogoServico {
       `${urlApi}/empresas/meus-interesses`,
       { categoriasIds },
     );
+  }
+
+  obterPreferenciasNotificacao(): Observable<PreferenciasNotificacao> {
+    return this.http.get<PreferenciasNotificacao>(`${urlApi}/empresas/preferencias-notificacao`);
+  }
+
+  atualizarPreferenciasNotificacao(dados: Partial<PreferenciasNotificacao>): Observable<PreferenciasNotificacao> {
+    return this.http.put<PreferenciasNotificacao>(`${urlApi}/empresas/preferencias-notificacao`, dados);
+  }
+
+  listarNotificacoesInternas(): Observable<NotificacaoInterna[]> {
+    return this.http.get<NotificacaoInterna[]>(`${urlApi}/notificacoes/internas`);
+  }
+
+  marcarNotificacaoInternaComoLida(id: string): Observable<{ id: string; lida: boolean }> {
+    return this.http.patch<{ id: string; lida: boolean }>(`${urlApi}/notificacoes/internas/${id}/lida`, {});
+  }
+
+  marcarTodasNotificacoesInternasComoLidas(): Observable<{ lidas: boolean }> {
+    return this.http.patch<{ lidas: boolean }>(`${urlApi}/notificacoes/internas/lidas`, {});
   }
 
   mensagemErro(erro: unknown, padrao: string): string {

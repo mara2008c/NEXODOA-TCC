@@ -25,15 +25,21 @@ export class PainelAdministrativo implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try {
-      const { empresas, doacoes, denuncias, notificacoes } = await firstValueFrom(
+      const { empresas, doacoes, denuncias, notificacoes, resumo, logs } = await firstValueFrom(
         forkJoin({
           empresas: this.administracao.listarEmpresas(),
           doacoes: this.administracao.listarDoacoes(),
           denuncias: this.administracao.listarDenuncias(),
           notificacoes: this.administracao.listarNotificacoes(),
+          resumo: this.administracao.obterResumo(),
+          logs: this.administracao.listarLogs(),
         }),
       );
       this.atualizarMetricas(empresas, doacoes, denuncias, notificacoes);
+      this.historico = logs.slice(0, 5).map((log) => ({
+        texto: `${log.acao}${log.detalhes ? `: ${log.detalhes}` : ''}`,
+        data: log.criadoEm,
+      }));
     } catch (erro) {
       this.erro = this.administracao.mensagemErro(
         erro,

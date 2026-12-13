@@ -78,6 +78,14 @@ export class AdministracaoServico {
     );
   }
 
+  obterResumo() {
+    return this.http.get<Record<string, number>>(`${urlApi}/admin/resumo`);
+  }
+
+  listarLogs() {
+    return this.http.get<{ id: string; acao: string; detalhes: string | null; criadoEm: string; administrador: { nome: string; email: string } | null }[]>(`${urlApi}/admin/logs`);
+  }
+
   listarNotificacoes(): Observable<NotificacaoAdministracao[]> {
     return this.http.get<NotificacaoAdministracao[]>(
       `${urlApi}/admin/notificacoes`,

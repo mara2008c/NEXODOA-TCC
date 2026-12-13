@@ -1,0 +1,84 @@
+<section class="pagina-editar-perfil">
+  <header class="cabecalho-pagina cabecalho-editar-perfil">
+    <button type="button" aria-label="Voltar" (click)="voltar()">←</button>
+    <h1>Editar perfil</h1>
+  </header>
+
+  @if (carregando) {
+    <p role="status">Carregando perfil…</p>
+  } @else {
+    <app-avatar-galeria />
+
+    <form class="cartao-formulario formulario-perfil" [formGroup]="dados" (ngSubmit)="salvar()" novalidate>
+      <h2>Informações gerais</h2>
+
+      <div class="grade-formulario">
+        <label class="campo campo-largo">
+          <span>Nome</span>
+          <input type="text" formControlName="nome" autocomplete="name" />
+        </label>
+        <label class="campo">
+          <span>Telefone</span>
+          <input type="tel" formControlName="telefone" autocomplete="tel" />
+        </label>
+        <label class="campo">
+          <span>Razão social</span>
+          <input type="text" formControlName="razaoSocial" autocomplete="organization" />
+        </label>
+        <label class="campo">
+          <span>CNPJ (opcional)</span>
+          <input type="text" formControlName="cnpj" inputmode="numeric" />
+        </label>
+        <label class="campo">
+          <span>Responsável</span>
+          <input type="text" formControlName="responsavel" autocomplete="name" />
+        </label>
+        <label class="campo campo-largo">
+          <span>Endereço</span>
+          <input type="text" formControlName="endereco" autocomplete="street-address" />
+        </label>
+        <label class="campo">
+          <span>Cidade</span>
+          <input type="text" formControlName="cidade" autocomplete="address-level2" />
+        </label>
+        <label class="campo">
+          <span>Estado (UF)</span>
+          <input type="text" formControlName="estado" maxlength="2" autocomplete="address-level1" />
+        </label>
+      </div>
+
+      @if (erro) { <p class="erro-validacao" role="alert">{{ erro }}</p> }
+      @if (mensagem) { <p class="mensagem-avatar" role="status">{{ mensagem }}</p> }
+
+      <button class="botao botao-destaque" type="submit" [disabled]="salvando">
+        {{ salvando ? 'Salvando...' : 'Salvar perfil' }}
+      </button>
+    </form>
+
+    <form class="cartao-formulario formulario-perfil" [formGroup]="senha" (ngSubmit)="alterarSenha()" novalidate>
+      <h2>Alterar senha</h2>
+
+      <div class="grade-formulario">
+        <label class="campo campo-largo">
+          <span>Senha atual</span>
+          <input type="password" formControlName="senhaAtual" autocomplete="current-password" />
+        </label>
+        <label class="campo">
+          <span>Nova senha</span>
+          <input type="password" formControlName="novaSenha" autocomplete="new-password" minlength="8" />
+        </label>
+        <label class="campo">
+          <span>Confirmar nova senha</span>
+          <input type="password" formControlName="confirmarSenha" autocomplete="new-password" minlength="8" />
+        </label>
+      </div>
+
+      @if (erro) { <p class="erro-validacao" role="alert">{{ erro }}</p> }
+      @if (mensagem) { <p class="mensagem-avatar" role="status">{{ mensagem }}</p> }
+
+      <button class="botao botao-destaque" type="submit" [disabled]="salvando">
+        {{ salvando ? 'Atualizando...' : 'Atualizar senha' }}
+      </button>
+    </form>
+  }
+</section>

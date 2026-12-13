@@ -1,0 +1,49 @@
+<section class="pagina-configuracoes">
+  <header class="cabecalho-pagina">
+    <div>
+      <h1>Configurações</h1>
+      <p>Gerencie sua conta e personalize sua experiência.</p>
+    </div>
+  </header>
+
+  <div class="layout-configuracoes">
+    <nav class="menu-configuracoes" aria-label="Opções de configuração">
+      <a routerLink="/editar-perfil" routerLinkActive="ativo">
+        <span aria-hidden="true">✎</span>
+        Editar perfil
+      </a>
+      <a routerLink="/notificacoes" routerLinkActive="ativo">
+        <span aria-hidden="true">✉</span>
+        Notificações
+      </a>
+      <a routerLink="/minhas-doacoes" routerLinkActive="ativo">
+        <span aria-hidden="true">▰</span>
+        Minhas doações
+      </a>
+      <a routerLink="/home" routerLinkActive="ativo">
+        <span aria-hidden="true">⌂</span>
+        Catálogo
+      </a>
+    </nav>
+
+    <div class="conteudo-configuracoes">
+      <section class="cartao-configuracao">
+        <h2>Conta</h2>
+        <p>Atualize seus dados pessoais, avatar e informações gerais.</p>
+        <a class="botao botao-destaque" routerLink="/editar-perfil">Editar perfil</a>
+      </section>
+
+      <section class="cartao-configuracao">
+        <h2>Notificações</h2>
+        <p>Consulte o histórico de avisos enviados por e-mail.</p>
+        <a class="botao botao-contorno" routerLink="/notificacoes">Ver notificações</a>
+      </section>
+
+      <section class="cartao-configuracao">
+        <h2>Doações</h2>
+        <p>Acesse suas publicações e acompanhe o histórico de doações.</p>
+        <a class="botao botao-contorno" routerLink="/minhas-doacoes">Ver minhas doações</a>
+      </section>
+    </div>
+  </div>
+</section>

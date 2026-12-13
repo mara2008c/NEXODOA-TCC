@@ -26,6 +26,7 @@ export class Doacoes {
   protected readonly categoriaSelecionada = signal('');
   protected readonly localizacaoSelecionada = signal('');
   protected readonly conservacaoSelecionada = signal('');
+  protected readonly quantidadeSelecionada = signal('');
   protected readonly detalheAberto = signal<string | null>(null);
   protected readonly detalhe = signal<DoacaoCatalogo | null>(null);
   protected readonly carregandoDetalhe = signal(false);
@@ -39,6 +40,10 @@ export class Doacoes {
   protected readonly enviandoDenuncia = signal(false);
   protected readonly mensagemDenuncia = signal('');
   protected readonly erroDenuncia = signal('');
+  protected readonly solicitacaoAberta = signal<string | null>(null);
+  protected readonly solicitacaoFeedback = signal<string | null>(null);
+  protected readonly mensagemSolicitacao = signal('');
+  protected readonly enviandoSolicitacao = signal(false);
 
   protected readonly localizacoes = computed(() =>
     [...new Set(this.doacoes().map((doacao) => this.formatarLocalizacao(doacao)))].sort(),
@@ -52,6 +57,7 @@ export class Doacoes {
     const categoria = this.categoriaSelecionada();
     const localizacao = this.localizacaoSelecionada();
     const conservacao = this.conservacaoSelecionada();
+    const quantidade = normalizarTexto(this.quantidadeSelecionada().trim());
 
     return this.doacoes().filter((doacao) => {
       const textoDoacao = [
@@ -67,7 +73,8 @@ export class Doacoes {
         (!busca || textoDoacao.includes(busca)) &&
         (!categoria || doacao.categoria.id === categoria) &&
         (!localizacao || this.formatarLocalizacao(doacao) === localizacao) &&
-        (!conservacao || doacao.conservacao === conservacao)
+        (!conservacao || doacao.conservacao === conservacao) &&
+        (!quantidade || normalizarTexto(doacao.quantidade).includes(quantidade))
       );
     });
   });
@@ -77,7 +84,8 @@ export class Doacoes {
       !!this.termoBusca().trim() ||
       !!this.categoriaSelecionada() ||
       !!this.localizacaoSelecionada() ||
-      !!this.conservacaoSelecionada(),
+      !!this.conservacaoSelecionada() ||
+      !!this.quantidadeSelecionada().trim(),
   );
 
   constructor() {
@@ -128,11 +136,17 @@ export class Doacoes {
     this.fecharDetalhe();
   }
 
+  protected atualizarQuantidade(quantidade: string): void {
+    this.quantidadeSelecionada.set(quantidade);
+    this.fecharDetalhe();
+  }
+
   protected limparFiltros(): void {
     this.termoBusca.set('');
     this.categoriaSelecionada.set('');
     this.localizacaoSelecionada.set('');
     this.conservacaoSelecionada.set('');
+    this.quantidadeSelecionada.set('');
     this.fecharDetalhe();
   }
 
@@ -218,6 +232,28 @@ export class Doacoes {
         this.contatoId.set(null);
       },
     });
+  }
+
+  protected abrirSolicitacao(id: string): void {
+    this.solicitacaoAberta.set(id);
+    this.solicitacaoFeedback.set(null);
+    this.mensagemSolicitacao.set('');
+  }
+
+  protected async enviarSolicitacao(evento: Event, id: string, quantidade: number, mensagem: string): Promise<void> {
+    evento.preventDefault();
+    this.enviandoSolicitacao.set(true);
+    this.mensagemSolicitacao.set('');
+    try {
+      await firstValueFrom(this.catalogo.criarSolicitacao(id, quantidade, mensagem));
+      this.solicitacaoAberta.set(null);
+      this.solicitacaoFeedback.set(id);
+      this.mensagemSolicitacao.set('Solicitação enviada ao doador.');
+    } catch (erro) {
+      this.mensagemSolicitacao.set(this.catalogo.mensagemErro(erro, 'Não foi possível enviar a solicitação.'));
+    } finally {
+      this.enviandoSolicitacao.set(false);
+    }
   }
 
   protected abrirDenuncia(id: string): void {

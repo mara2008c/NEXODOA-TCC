@@ -12,7 +12,7 @@ export const autenticadoGuarda: CanActivateFn = (_rota, estado) => {
   });
 
   return autenticacao.carregarSessao().pipe(
-    map(() => true),
+    map(({ usuario }) => (usuario ? true : destino)),
     catchError((erro: unknown) => {
       if (erro instanceof HttpErrorResponse && erro.status === 401) {
         autenticacao.usuario.set(null);

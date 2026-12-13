@@ -40,6 +40,10 @@ testem.log
 /typings
 __screenshots__/
 
+# Arquivos temporarios do SQLite
+*.db-shm
+*.db-wal
+
 # Arquivos do sistema
 .DS_Store
 Thumbs.db

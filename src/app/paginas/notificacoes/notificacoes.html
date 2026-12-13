@@ -1,39 +1,85 @@
 <section class="pagina-notificacoes">
-  <header class="cabecalho-pagina">
-    <div>
-      <h1>Notificações</h1>
-      <p>Histórico de tentativas de aviso para os interesses da empresa.</p>
-    </div>
-  </header>
-
-  @if (erro) {
-    <p role="alert">{{ erro }}</p>
-  }
-  @if (carregando) {
-    <p role="status">Carregando notificações…</p>
-  } @else if (avisos.length === 0) {
-    <p role="status">Ainda não há notificações registradas.</p>
-  } @else {
-    <div class="painel-notificacoes">
-      @for (aviso of avisos; track aviso.id) {
-        <article class="item-notificacao">
-          <span class="icone-notificacao" aria-hidden="true">
-            {{ aviso.resultado === 'SUCESSO' ? '✓' : '!' }}
-          </span>
-          <div>
-            <h2>{{ aviso.donation.titulo }}</h2>
-            <p>{{ aviso.donation.category.nome }} · {{ aviso.donation.cidade }}/{{ aviso.donation.estado }}</p>
-            <p>
-              Tentativa {{ aviso.tentativa }}:
-              {{ aviso.resultado === 'SUCESSO' ? 'e-mail enviado' : aviso.resultado === 'PENDENTE' ? 'aguardando confirmação do envio' : 'falha no envio' }}
-            </p>
-            @if (aviso.erro) {
-              <p role="alert">{{ aviso.erro }}</p>
-            }
-            <small>{{ aviso.criadoEm | date:'dd/MM/yyyy HH:mm' }}</small>
-          </div>
-        </article>
+  @if (modo === 'historico') {
+    <section class="historico-popover">
+      <header><h2>Histórico de e-mails</h2></header>
+      @if (carregando) {
+        <p role="status">Carregando histórico…</p>
+      } @else if (avisos.length === 0) {
+        <p>Não há notificações registradas.</p>
+      } @else {
+        <div class="painel-notificacoes">
+          @for (aviso of ultimosAvisos(); track aviso.id) {
+            <article class="item-notificacao">
+              <span class="icone-notificacao" aria-hidden="true">{{ aviso.resultado === 'SUCESSO' ? '✓' : '!' }}</span>
+              <div>
+                <h2>{{ aviso.donation.titulo }}</h2>
+                <p>{{ aviso.donation.category.nome }} · {{ aviso.donation.cidade }}/{{ aviso.donation.estado }}</p>
+                <small>{{ aviso.criadoEm | date:'dd/MM/yyyy HH:mm' }}</small>
+              </div>
+            </article>
+          }
+        </div>
+        @if (avisos.length > 3) {
+          <a class="link-ver-mais" href="/notificacoes" (click)="verMais.emit()">Ver mais</a>
+        }
       }
-    </div>
+    </section>
+  } @else {
+    <header class="cabecalho-pagina">
+      <div>
+        <h1>Notificações por e-mail</h1>
+        <p>Acompanhe o histórico de envios.</p>
+      </div>
+    </header>
+
+    @if (erro) { <p role="alert">{{ erro }}</p> }
+    @if (carregando) {
+      <p role="status">Carregando notificações…</p>
+    } @else {
+      @if (internas.length > 0) {
+        <section class="cartao-painel historico-notificacoes">
+          <header class="cabecalho-cartao">
+            <h2>Notificações internas ({{ naoLidas() }} não lidas)</h2>
+            @if (naoLidas() > 0) {
+              <button class="botao botao-contorno" type="button" (click)="marcarTodasComoLidas()">Marcar todas como lidas</button>
+            }
+          </header>
+          <div class="painel-notificacoes">
+            @for (aviso of internas; track aviso.id) {
+              <article class="item-notificacao" [class.nao-lida]="!aviso.lida">
+                <span class="icone-notificacao" aria-hidden="true">{{ aviso.lida ? '✓' : '!' }}</span>
+                <div>
+                  <h2>{{ aviso.titulo }}</h2>
+                  <p>{{ aviso.mensagem }}</p>
+                  <small>{{ aviso.criadaEm | date:'dd/MM/yyyy HH:mm' }}</small>
+                  @if (!aviso.lida) {
+                    <button class="botao botao-contorno" type="button" (click)="marcarComoLida(aviso)">Marcar como lida</button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+      <section class="cartao-painel historico-notificacoes">
+        <h2>Histórico de e-mails</h2>
+        @if (avisos.length === 0) {
+          <p>Não há notificações registradas.</p>
+        } @else {
+          <div class="painel-notificacoes">
+            @for (aviso of avisos; track aviso.id) {
+              <article class="item-notificacao">
+                <span class="icone-notificacao" aria-hidden="true">{{ aviso.resultado === 'SUCESSO' ? '✓' : '!' }}</span>
+                <div>
+                  <h2>{{ aviso.donation.titulo }}</h2>
+                  <p>{{ aviso.donation.category.nome }} · {{ aviso.donation.cidade }}/{{ aviso.donation.estado }}</p>
+                  <small>{{ aviso.criadoEm | date:'dd/MM/yyyy HH:mm' }}</small>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
   }
 </section>

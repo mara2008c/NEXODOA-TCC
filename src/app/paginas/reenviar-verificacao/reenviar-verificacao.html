@@ -1,0 +1,30 @@
+<section class="recuperacao">
+  <p class="sobretitulo">Verificação de e-mail</p>
+  <h1>Enviar novo link de confirmação</h1>
+  <p class="descricao-recuperacao">
+    Informe o e-mail cadastrado para receber um novo link.
+  </p>
+
+  <form class="cartao-formulario" [formGroup]="formulario" (ngSubmit)="solicitar()" novalidate>
+    <label class="campo">
+      <span>E-mail cadastrado</span>
+      <input type="email" autocomplete="email" formControlName="email" />
+      @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
+        <small class="erro-validacao" role="alert">Informe um e-mail válido.</small>
+      }
+    </label>
+    <button class="botao botao-destaque botao-largo" type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Enviando...' : 'Enviar novo link' }}
+    </button>
+    @if (mensagem()) {
+      <p class="aviso-formulario" role="status">{{ mensagem() }}</p>
+    }
+    @if (erro()) {
+      <p class="aviso-formulario" role="alert">{{ erro() }}</p>
+    }
+  </form>
+
+  <div class="acoes-recuperacao">
+    <a class="botao botao-contorno" routerLink="/entrar">Voltar para entrar</a>
+  </div>
+</section>

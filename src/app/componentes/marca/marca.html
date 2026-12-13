@@ -1,4 +1,14 @@
-<a class="marca" routerLink="/" aria-label="NexoDoa — início">
+@if (clicavel) {
+  <a class="marca" [routerLink]="rota" aria-label="NexoDoa — início">
+    <ng-container [ngTemplateOutlet]="conteudoMarca" />
+  </a>
+} @else {
+  <span class="marca" aria-hidden="true">
+    <ng-container [ngTemplateOutlet]="conteudoMarca" />
+  </span>
+}
+
+<ng-template #conteudoMarca>
   <span class="marca-icone" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none">
       <path
@@ -21,4 +31,4 @@
     <strong>NexoDoa</strong>
     <small>DOAÇÕES EMPRESARIAIS</small>
   </span>
-</a>
+</ng-template>

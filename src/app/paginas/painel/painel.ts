@@ -1,17 +1,19 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
   CategoriaCatalogo,
   DadosEmpresa,
+  PreferenciasNotificacao,
   DoacaoCatalogo,
 } from '../../modelos/catalogo';
 import { AutenticacaoServico } from '../../servicos/autenticacao.servico';
 import { CatalogoServico } from '../../servicos/catalogo.servico';
+import { AvatarGaleria } from '../../componentes/avatar-galeria/avatar-galeria';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [AvatarGaleria, ReactiveFormsModule, RouterLink],
   standalone: true,
   selector: 'app-painel',
   templateUrl: './painel.html',
@@ -19,6 +21,7 @@ import { CatalogoServico } from '../../servicos/catalogo.servico';
 export class Painel implements OnInit {
   protected readonly autenticacao = inject(AutenticacaoServico);
   protected readonly catalogo = inject(CatalogoServico);
+  private readonly alteracoes = inject(ChangeDetectorRef);
   private readonly formulario = inject(FormBuilder).nonNullable;
   protected readonly formularioEmpresa = this.formulario.group({
     razaoSocial: [
@@ -57,6 +60,16 @@ export class Painel implements OnInit {
   protected mensagemEmpresa = '';
   protected erro = '';
   protected mensagemInteresses = '';
+  protected preferencias: PreferenciasNotificacao = {
+    ativo: true,
+    emailAtivo: true,
+    internaAtiva: true,
+    whatsappAtivo: false,
+    whatsappConsentimento: false,
+    whatsappNumero: '',
+  };
+  protected salvandoPreferencias = false;
+  protected mensagemPreferencias = '';
 
   async ngOnInit(): Promise<void> {
     try {
@@ -68,15 +81,17 @@ export class Painel implements OnInit {
       this.doacoesDisponiveis = disponiveis;
 
       const perfil = this.autenticacao.usuario()?.perfil;
-      if (perfil === 'EMPRESA') {
-        const [categorias, interesses, empresa] = await Promise.all([
+      if (perfil === 'ORGANIZACAO_RECEPTORA') {
+        const [categorias, interesses, empresa, preferencias] = await Promise.all([
           firstValueFrom(this.catalogo.listarCategorias()),
           firstValueFrom(this.catalogo.listarMeusInteresses()),
           firstValueFrom(this.catalogo.obterMinhaEmpresa()),
+          firstValueFrom(this.catalogo.obterPreferenciasNotificacao()),
         ]);
         this.categorias = categorias;
         this.interessesIds = new Set(interesses.map(({ id }) => id));
         this.empresa = empresa;
+        this.preferencias = preferencias;
         this.formularioEmpresa.setValue({
           razaoSocial: empresa.razaoSocial,
           cnpj: empresa.cnpj,
@@ -90,7 +105,7 @@ export class Painel implements OnInit {
 
       this.metricas = [
         { valor: disponiveis.length, rotulo: 'Doações disponíveis' },
-        ...(perfil === 'EMPRESA'
+        ...(perfil === 'ORGANIZACAO_RECEPTORA'
           ? [{ valor: this.oportunidades, rotulo: 'Oportunidades compatíveis' }]
           : []),
         { valor: minhas.length, rotulo: 'Minhas publicações' },
@@ -107,6 +122,7 @@ export class Painel implements OnInit {
       );
     } finally {
       this.carregando = false;
+      this.alteracoes.detectChanges();
     }
   }
 
@@ -137,6 +153,24 @@ export class Painel implements OnInit {
       );
     } finally {
       this.salvandoInteresses = false;
+    }
+  }
+
+  async salvarPreferencias(): Promise<void> {
+    if (this.preferencias.whatsappAtivo && (!this.preferencias.whatsappConsentimento || !this.preferencias.whatsappNumero.trim())) {
+      this.mensagemPreferencias = 'Para ativar WhatsApp, informe o número autorizado e registre o consentimento.';
+      return;
+    }
+
+    this.salvandoPreferencias = true;
+    this.mensagemPreferencias = '';
+    try {
+      this.preferencias = await firstValueFrom(this.catalogo.atualizarPreferenciasNotificacao(this.preferencias));
+      this.mensagemPreferencias = 'Preferências de notificações atualizadas.';
+    } catch (erro) {
+      this.erro = this.catalogo.mensagemErro(erro, 'Não foi possível salvar as preferências.');
+    } finally {
+      this.salvandoPreferencias = false;
     }
   }
 

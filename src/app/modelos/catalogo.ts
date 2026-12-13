@@ -57,6 +57,58 @@ export interface DadosEmpresa {
   ativa: boolean;
 }
 
+export interface PreferenciasNotificacao {
+  ativo: boolean;
+  emailAtivo: boolean;
+  internaAtiva: boolean;
+  whatsappAtivo: boolean;
+  whatsappConsentimento: boolean;
+  whatsappNumero: string;
+}
+
+export interface NotificacaoInterna {
+  id: string;
+  titulo: string;
+  mensagem: string;
+  lida: boolean;
+  criadaEm: string;
+  doacaoId: string | null;
+  doacaoTitulo: string | null;
+  doacaoSituacao: string | null;
+}
+
+export type SituacaoSolicitacao = 'PENDENTE' | 'APROVADA' | 'RECUSADA' | 'CANCELADA' | 'RECEBIDA' | 'CONCLUIDA';
+
+export interface SolicitacaoDoacao {
+  id: string;
+  doacaoId: string;
+  solicitanteOrganizacaoId: string;
+  solicitante: string | null;
+  doacaoTitulo: string | null;
+  quantidade: number;
+  quantidadeSolicitada: number;
+  mensagem: string;
+  situacao: SituacaoSolicitacao;
+  criadaEm: string;
+  atualizadaEm: string;
+  confirmadaRecebimentoEm: string | null;
+}
+
+export interface MensagemSolicitacao {
+  id: string;
+  mensagem: string;
+  criadaEm: string;
+  autor: string;
+}
+
+export interface HistoricoDoacao {
+  id: string;
+  acao: string;
+  detalhes: string | null;
+  criadoEm: string;
+  usuario: string | null;
+}
+
 export interface NotificacaoDoacao {
   id: string;
   destinatarioEmail: string;

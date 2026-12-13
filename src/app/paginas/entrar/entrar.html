@@ -1,18 +1,4 @@
 <section class="pagina-autenticacao">
-  <div class="autenticacao-introducao">
-    <p class="sobretitulo">Bem-vindo de volta</p>
-    <h1>Entrar no NexoDoa</h1>
-    <p>
-      Acesse com o e-mail e a senha da sua conta. Empresas e pessoas físicas usam
-      o mesmo acesso, com recursos diferentes para cada perfil.
-    </p>
-    <ul class="lista-beneficios">
-      <li>Publique produtos para doação</li>
-      <li>Encontre produtos compatíveis</li>
-      <li>Combine tudo diretamente pelo WhatsApp</li>
-    </ul>
-  </div>
-
   <form
     class="cartao-formulario"
     [formGroup]="formulario"
@@ -78,6 +64,19 @@
       <p class="aviso-formulario" role="status">{{ mensagem() }}</p>
     }
     <a class="link-centralizado" routerLink="/recuperar-acesso">Esqueci minha senha</a>
+    <a class="link-centralizado" routerLink="/reenviar-verificacao">Reenviar confirmação de e-mail</a>
+
+    <div class="acesso-demonstrativo">
+      <p>Acesso rápido para apresentação</p>
+      <div>
+        <button type="button" [disabled]="enviando()" (click)="entrarComo('usuario')">
+          Entrar como usuário
+        </button>
+        <button type="button" [disabled]="enviando()" (click)="entrarComo('administrador')">
+          Entrar como administrador
+        </button>
+      </div>
+    </div>
 
     <div class="caixa-secundaria">
       <span>Ainda não tem conta?</span>
