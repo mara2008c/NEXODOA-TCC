@@ -19,7 +19,7 @@ export interface EmpresaAdministracao {
 export interface DoacaoAdministracao {
   id: string;
   titulo: string;
-  situacao: SituacaoDoacao;
+  situacao: SituacaoDoacao | 'EM_REVISAO' | 'REJEITADA';
   cidade: string;
   estado: string;
   category: { id: string; nome: string };

@@ -1,7 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AutenticacaoServico } from '../../servicos/autenticacao.servico';
 import { firstValueFrom } from 'rxjs';
 import { DoacaoCatalogo, HistoricoDoacao, SituacaoDoacao, SolicitacaoDoacao, SituacaoSolicitacao } from '../../modelos/catalogo';
 import { CatalogoServico } from '../../servicos/catalogo.servico';
@@ -14,6 +15,8 @@ import { CatalogoServico } from '../../servicos/catalogo.servico';
 })
 export class MinhasDoacoes implements OnInit {
   protected readonly catalogo = inject(CatalogoServico);
+  protected readonly autenticacao = inject(AutenticacaoServico);
+  private readonly alteracoes = inject(ChangeDetectorRef);
   private readonly formulario = inject(FormBuilder).nonNullable;
   protected readonly formularioEdicao = this.formulario.group({
     titulo: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
@@ -31,9 +34,19 @@ export class MinhasDoacoes implements OnInit {
   protected solicitacoes: SolicitacaoDoacao[] = [];
   protected erro = '';
 
+  protected get ehEmpresa(): boolean {
+    return this.autenticacao.usuario()?.perfil === 'EMPRESA_DOADORA';
+  }
+
   async ngOnInit(): Promise<void> {
-    await this.carregar();
+    if (this.ehEmpresa) {
+      await this.carregar();
+    } else {
+      this.carregando = true;
+    }
     await this.carregarSolicitacoes();
+    if (!this.ehEmpresa) this.carregando = false;
+    this.alteracoes.detectChanges();
   }
 
   async carregar(): Promise<void> {
@@ -48,6 +61,7 @@ export class MinhasDoacoes implements OnInit {
       );
     } finally {
       this.carregando = false;
+      this.alteracoes.detectChanges();
     }
   }
 
@@ -66,6 +80,8 @@ export class MinhasDoacoes implements OnInit {
       this.solicitacoes = await firstValueFrom(this.catalogo.listarSolicitacoes());
     } catch (erro) {
       this.erro = this.catalogo.mensagemErro(erro, 'Não foi possível carregar as solicitações.');
+    } finally {
+      this.alteracoes.detectChanges();
     }
   }
 
@@ -76,6 +92,8 @@ export class MinhasDoacoes implements OnInit {
       this.solicitacoes = this.solicitacoes.map((solicitacao) => solicitacao.id === id ? atualizada : solicitacao);
     } catch (erro) {
       this.erro = this.catalogo.mensagemErro(erro, 'Não foi possível atualizar a solicitação.');
+    } finally {
+      this.alteracoes.detectChanges();
     }
   }
 
@@ -112,6 +130,7 @@ export class MinhasDoacoes implements OnInit {
       );
     } finally {
       this.salvando = false;
+      this.alteracoes.detectChanges();
     }
   }
 
@@ -130,6 +149,8 @@ export class MinhasDoacoes implements OnInit {
         erro,
         'Não foi possível atualizar a situação.',
       );
+    } finally {
+      this.alteracoes.detectChanges();
     }
   }
 
@@ -150,6 +171,7 @@ export class MinhasDoacoes implements OnInit {
       this.erro = this.catalogo.mensagemErro(erro, 'Não foi possível carregar o histórico.');
     } finally {
       this.carregandoHistorico = false;
+      this.alteracoes.detectChanges();
     }
   }
 
@@ -166,6 +188,8 @@ export class MinhasDoacoes implements OnInit {
         erro,
         'Não foi possível cancelar a publicação.',
       );
+    } finally {
+      this.alteracoes.detectChanges();
     }
   }
 
@@ -191,6 +215,7 @@ export class MinhasDoacoes implements OnInit {
       );
     } finally {
       this.imagemRemovendoId = null;
+      this.alteracoes.detectChanges();
     }
   }
 

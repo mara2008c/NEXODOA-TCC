@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
-import { forkJoin, firstValueFrom } from 'rxjs';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { catchError, forkJoin, firstValueFrom, of } from 'rxjs';
 import {
   DenunciaAdministracao,
   DoacaoAdministracao,
@@ -17,6 +17,7 @@ import { AdministracaoServico } from '../../../servicos/administracao.servico';
 })
 export class PainelAdministrativo implements OnInit {
   private readonly administracao = inject(AdministracaoServico);
+  private readonly alteracoes = inject(ChangeDetectorRef);
   protected metricas: { valor: number; rotulo: string; icone: string }[] = [];
   protected situacoesDoacoes: { nome: string; quantidade: number; altura: number }[] = [];
   protected historico: { texto: string; data: string }[] = [];
@@ -27,12 +28,12 @@ export class PainelAdministrativo implements OnInit {
     try {
       const { empresas, doacoes, denuncias, notificacoes, resumo, logs } = await firstValueFrom(
         forkJoin({
-          empresas: this.administracao.listarEmpresas(),
-          doacoes: this.administracao.listarDoacoes(),
-          denuncias: this.administracao.listarDenuncias(),
-          notificacoes: this.administracao.listarNotificacoes(),
-          resumo: this.administracao.obterResumo(),
-          logs: this.administracao.listarLogs(),
+          empresas: this.administracao.listarEmpresas().pipe(catchError(() => of([]))),
+          doacoes: this.administracao.listarDoacoes().pipe(catchError(() => of([]))),
+          denuncias: this.administracao.listarDenuncias().pipe(catchError(() => of([]))),
+          notificacoes: this.administracao.listarNotificacoes().pipe(catchError(() => of([]))),
+          resumo: this.administracao.obterResumo().pipe(catchError(() => of({}))),
+          logs: this.administracao.listarLogs().pipe(catchError(() => of([]))),
         }),
       );
       this.atualizarMetricas(empresas, doacoes, denuncias, notificacoes);
@@ -47,6 +48,7 @@ export class PainelAdministrativo implements OnInit {
       );
     } finally {
       this.carregando = false;
+      this.alteracoes.detectChanges();
     }
   }
 

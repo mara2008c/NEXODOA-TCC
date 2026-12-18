@@ -1,0 +1,1 @@
+export const urlApi = '/api';

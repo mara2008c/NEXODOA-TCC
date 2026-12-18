@@ -4,10 +4,34 @@
       <h1>Doações</h1>
       <p>Consulte as publicações e cancele conteúdo inadequado.</p>
     </div>
+    <button class="botao botao-contorno" type="button" (click)="carregar()" [disabled]="carregando">
+      {{ carregando ? 'Atualizando…' : 'Atualizar' }}
+    </button>
   </header>
+
+  <div class="grade-formulario">
+    <label class="campo">
+      <span>Buscar</span>
+      <input type="search" [(ngModel)]="busca" placeholder="Produto, categoria ou doador" />
+    </label>
+    <label class="campo">
+      <span>Situação</span>
+      <select [(ngModel)]="filtroSituacao">
+        <option value="">Todas</option>
+        <option value="DISPONIVEL">Disponível</option>
+        <option value="EM_NEGOCIACAO">Em negociação</option>
+        <option value="CONCLUIDA">Concluída</option>
+        <option value="CANCELADA">Cancelada</option>
+        <option value="EXPIRADA">Expirada</option>
+        <option value="EM_REVISAO">Em revisão</option>
+        <option value="REJEITADA">Rejeitada</option>
+      </select>
+    </label>
+  </div>
 
   @if (erro) {
     <p role="alert">{{ erro }}</p>
+    <button class="botao botao-contorno" type="button" (click)="carregar()">Tentar novamente</button>
   }
   @if (carregando) {
     <p role="status">Carregando publicações…</p>
@@ -20,7 +44,7 @@
           <tr><th>Produto</th><th>Categoria</th><th>Doador</th><th>Situação</th><th>Ações</th></tr>
         </thead>
         <tbody>
-          @for (doacao of doacoes; track doacao.id) {
+            @for (doacao of doacoesFiltradas; track doacao.id) {
             <tr>
               <td>{{ doacao.titulo }}</td>
               <td>{{ doacao.category.nome }}</td>
@@ -28,7 +52,12 @@
               <td><span class="etiqueta-situacao">{{ rotuloSituacao(doacao.situacao) }}</span></td>
               <td>
                 @if (doacao.situacao === 'DISPONIVEL' || doacao.situacao === 'EM_NEGOCIACAO') {
-                  <button class="botao botao-tabela botao-contorno" type="button" (click)="cancelar(doacao)">Cancelar</button>
+                  <button class="botao botao-tabela botao-contorno" type="button" (click)="revisar(doacao)">Revisar</button>
+                  <button class="botao botao-tabela botao-contorno" type="button" (click)="rejeitar(doacao)">Rejeitar</button>
+                  <button class="botao botao-tabela" type="button" (click)="cancelar(doacao)">Cancelar</button>
+                } @else if (doacao.situacao === 'EM_REVISAO' || doacao.situacao === 'REJEITADA') {
+                  <button class="botao botao-tabela botao-contorno" type="button" (click)="liberar(doacao)">Liberar</button>
+                  <button class="botao botao-tabela" type="button" (click)="cancelar(doacao)">Cancelar</button>
                 } @else {
                   <span>Sem ações disponíveis</span>
                 }

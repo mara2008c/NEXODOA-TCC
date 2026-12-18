@@ -17,6 +17,12 @@ export class NotificacoesAdministracao implements OnInit {
   protected erro = '';
 
   async ngOnInit(): Promise<void> {
+    await this.carregar();
+  }
+
+  async carregar(): Promise<void> {
+    this.carregando = true;
+    this.erro = '';
     try {
       this.avisos = await firstValueFrom(
         this.administracao.listarNotificacoes(),

@@ -44,6 +44,17 @@ __screenshots__/
 *.db-shm
 *.db-wal
 
+# Ambientes locais e backups de dados
+/.env
+/.env.*
+!/.env.example
+/nexodoa-backup-*.db
+/nexodoa-mysql-backup*.sql
+/nexodoa-uploads-backup/
+
+# Evidências de denúncias devem permanecer fora do controle de versão
+/private/moderation-evidence/
+
 # Arquivos do sistema
 .DS_Store
 Thumbs.db

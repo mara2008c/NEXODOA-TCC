@@ -44,6 +44,7 @@ export interface DadosNovaDoacao {
   cidade: string;
   estado: string;
   expiraEm?: string;
+  enviarNotificacao?: boolean;
 }
 
 export interface DadosEmpresa {
@@ -61,9 +62,6 @@ export interface PreferenciasNotificacao {
   ativo: boolean;
   emailAtivo: boolean;
   internaAtiva: boolean;
-  whatsappAtivo: boolean;
-  whatsappConsentimento: boolean;
-  whatsappNumero: string;
 }
 
 export interface NotificacaoInterna {
@@ -84,6 +82,7 @@ export interface SolicitacaoDoacao {
   doacaoId: string;
   solicitanteOrganizacaoId: string;
   solicitante: string | null;
+  doadora?: string | null;
   doacaoTitulo: string | null;
   quantidade: number;
   quantidadeSolicitada: number;

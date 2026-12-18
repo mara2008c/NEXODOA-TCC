@@ -2,9 +2,11 @@
   <header class="cabecalho-pagina">
     <div>
       <h1>Minhas doações</h1>
-      <p>Consulte e gerencie suas publicações.</p>
+      <p>{{ ehEmpresa ? 'Consulte e gerencie suas publicações.' : 'Acompanhe as solicitações de doação da sua organização.' }}</p>
     </div>
-    <a class="botao botao-destaque" routerLink="/publicar">Publicar doação</a>
+    @if (ehEmpresa) {
+      <a class="botao botao-destaque" routerLink="/publicar">Publicar doação</a>
+    }
   </header>
 
   @if (erro) {
@@ -13,6 +15,29 @@
   }
   @if (carregando) {
     <p role="status">Carregando suas doações…</p>
+  } @else if (!ehEmpresa) {
+    @if (solicitacoes.length === 0) {
+      <section class="estado-catalogo-vazio">
+        <h2>Nenhuma solicitação registrada</h2>
+        <p>As solicitações feitas pela sua organização aparecerão aqui.</p>
+        <a class="botao botao-destaque" routerLink="/home">Ver catálogo</a>
+      </section>
+    } @else {
+      <div class="lista-minhas-doacoes">
+        @for (solicitacao of solicitacoes; track solicitacao.id) {
+          <article class="item-minha-doacao">
+            <div class="miniatura-doacao" aria-hidden="true">▰</div>
+            <div class="dados-minha-doacao">
+              <span class="etiqueta-situacao">{{ rotuloSituacaoSolicitacao(solicitacao.situacao) }}</span>
+              <h2>{{ solicitacao.doacaoTitulo || 'Solicitação de doação' }}</h2>
+              <p>{{ solicitacao.quantidadeSolicitada }} unidade(s) · {{ solicitacao.criadaEm | date:'dd/MM/yyyy' }}</p>
+              @if (solicitacao.mensagem) { <p>{{ solicitacao.mensagem }}</p> }
+            </div>
+            <a class="botao botao-contorno" routerLink="/mensagens" [queryParams]="{ solicitacao: solicitacao.id }">Abrir conversa</a>
+          </article>
+        }
+      </div>
+    }
   } @else if (doacoes.length === 0) {
     <p role="status">Você ainda não publicou doações.</p>
   } @else {

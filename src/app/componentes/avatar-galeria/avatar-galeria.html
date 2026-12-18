@@ -1,66 +1,295 @@
 <section class="galeria-avatar" aria-label="Foto de perfil">
   <div class="avatar-preview">
-    @if (selecionado(); as animal) {
-      <img [src]="uri(animal)" [alt]="'Prévia do avatar ' + rotulos[animal]" />
-    } @else if (fotoAtual(); as foto) {
-      <img [src]="foto" alt="Foto atual do perfil" />
+    @if (fotoAtual(); as foto) {
+      <img [src]="foto" alt="Foto ou avatar atual do perfil" />
     } @else {
-      <img [src]="uri('cat')" alt="Prévia do avatar Gato" />
+      <img [src]="uri('cat')" alt="Avatar padrão de gato" />
     }
   </div>
 
-  <button class="link-editar-avatar" type="button" (click)="abrirPopover()">
-    Editar foto ou avatar
+  <button
+    #botaoGerenciar
+    class="link-editar-avatar"
+    type="button"
+    (click)="abrirModal()"
+  >
+    Mudar foto de perfil
   </button>
 
-  @if (popoverAberto()) {
-    <div class="popover-avatar" role="dialog" aria-label="Opções de foto de perfil">
-      <button class="fechar-popover-avatar" type="button" aria-label="Fechar" (click)="fecharPopover()">×</button>
-
-      <label class="opcao-avatar">
-        <input type="file" accept="image/jpeg,image/png,image/webp" (change)="enviarFoto($event)" />
-        <span aria-hidden="true">＋</span>
-        Tirar ou escolher foto
-      </label>
-
-      @if (fotoAtual()) {
-        <button class="opcao-avatar" type="button" [disabled]="salvando()" (click)="removerFoto()">
-          <span aria-hidden="true">−</span>
-          Remover foto atual
-        </button>
-      }
-
-      <button class="opcao-avatar" type="button" [disabled]="salvando()" (click)="selecionarAleatorio()">
-        <span aria-hidden="true">✦</span>
-        Escolher avatar aleatório
-      </button>
-
-      <div class="grade-avatares">
-        @for (animal of animais; track animal) {
-          <button
-            type="button"
-            [class.selecionado]="selecionado() === animal"
-            [attr.aria-pressed]="selecionado() === animal"
-            (click)="selecionar(animal)"
-          >
-            <img [src]="uri(animal)" [alt]="rotulos[animal]" />
-            <span>{{ rotulos[animal] }}</span>
-          </button>
-        }
-      </div>
-
-      <button
-        class="botao botao-destaque"
-        type="button"
-        [disabled]="!selecionado() || salvando()"
-        (click)="confirmar()"
+  @if (modalAberto()) {
+    <div class="sobreposicao-avatar" (click)="cancelar()">
+      <section
+        #janelaAvatar
+        class="janela-avatar"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-modal-avatar"
+        tabindex="-1"
+        (click)="$event.stopPropagation()"
+        (keydown)="gerenciarTeclado($event)"
       >
-        {{ salvando() ? 'Salvando...' : 'Confirmar avatar' }}
-      </button>
+        <h2 id="titulo-modal-avatar" class="texto-somente-leitor">
+          Gerenciar foto de perfil e avatares
+        </h2>
+        <button
+          class="fechar-modal-avatar"
+          type="button"
+          aria-label="Fechar gerenciamento de perfil"
+          [disabled]="salvando()"
+          (click)="cancelar()"
+        >
+          ×
+        </button>
+
+        <div class="avatar-preview avatar-gerenciamento-preview">
+          @if (fotoAtual(); as foto) {
+            <img [src]="foto" alt="Foto ou avatar atual do perfil" />
+          } @else {
+            <img [src]="uri('cat')" alt="Avatar padrão de gato" />
+          }
+        </div>
+
+        <section class="acoes-foto-avatar" aria-labelledby="titulo-foto-avatar">
+          <h3 id="titulo-foto-avatar">
+            <span class="icone-foto-avatar" aria-hidden="true">▧</span>
+            Usar uma foto de perfil
+          </h3>
+          <div class="links-opcoes-avatar">
+            <label class="link-opcao-avatar" [class.desabilitado]="salvando()">
+              <input
+                class="entrada-foto-avatar"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                [disabled]="salvando()"
+                (change)="previsualizarFoto($event)"
+              />
+              <span aria-hidden="true">▧</span>
+              Escolher foto
+            </label>
+            @if (fotoAtual()) {
+              <button
+                class="link-opcao-avatar"
+                type="button"
+                [disabled]="salvando()"
+                (click)="solicitarRemocaoFoto()"
+              >
+                <span aria-hidden="true">×</span>
+                Remover foto atual
+              </button>
+            }
+            <button
+              class="link-opcao-avatar"
+              type="button"
+              [disabled]="salvando()"
+              (click)="selecionarAleatorio()"
+            >
+              <span aria-hidden="true">✦</span>
+              Escolher avatar aleatório
+            </button>
+          </div>
+
+          @if (previaFoto(); as foto) {
+            <figure class="previa-foto-avatar">
+              <img [src]="foto" alt="Prévia da nova foto de perfil" />
+              <figcaption>Prévia da nova foto</figcaption>
+            </figure>
+          }
+
+          @if (confirmandoRemocao()) {
+            <div class="confirmacao-remover-avatar" role="group" aria-label="Confirmar remoção da foto">
+              <p>A foto atual será removida e o avatar padrão será exibido.</p>
+              <div>
+                <button
+                  class="botao botao-contorno"
+                  type="button"
+                  [disabled]="salvando()"
+                  (click)="cancelarRemocaoFoto()"
+                >
+                  Cancelar
+                </button>
+                <button
+                  class="botao botao-perigo"
+                  type="button"
+                  [disabled]="salvando()"
+                  (click)="removerFoto()"
+                >
+                  {{ salvando() ? 'Removendo…' : 'Confirmar remoção' }}
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (mensagem()) {
+            <p class="mensagem-avatar" role="alert">{{ mensagem() }}</p>
+          }
+        </section>
+
+        <section class="biblioteca-avatar" aria-labelledby="titulo-biblioteca-avatar">
+          <h3 id="titulo-biblioteca-avatar">Biblioteca de avatares</h3>
+          @if (avatarSelecionadoAlterado()) {
+            @if (selecionado(); as avatarId) {
+              <div class="previa-modal-avatar">
+                <img [src]="uri(avatarId)" [alt]="'Prévia do avatar: ' + descricaoSelecionado()" />
+                <span>Prévia do avatar · {{ descricaoSelecionado() }}</span>
+              </div>
+            }
+          }
+
+          <section class="secao-carrossel-avatar" aria-labelledby="titulo-animais">
+            <h4 id="titulo-animais">Animais</h4>
+            <div class="carrossel-avatar" aria-label="Avatares de animais">
+              <button
+                class="seta-carrossel-avatar"
+                type="button"
+                aria-label="Avatares de animais anteriores"
+                [disabled]="!podeVoltar.animais()"
+                (click)="moverCarrossel('animais', -1)"
+              >
+                ‹
+              </button>
+              <div #trilhoAnimais class="trilho-carrossel-avatar" (scroll)="atualizarSetas('animais')">
+                @for (opcao of opcoesAnimais; track opcao.id) {
+                  <button
+                    class="opcao-carrossel-avatar"
+                    type="button"
+                    [class.selecionado]="selecionado() === opcao.id"
+                    [attr.aria-pressed]="selecionado() === opcao.id"
+                    [attr.aria-label]="'Selecionar ' + opcao.descricao"
+                    [title]="opcao.descricao"
+                    (click)="selecionar(opcao.id)"
+                  >
+                    <img [src]="uri(opcao.id)" alt="" loading="lazy" />
+                    <span>{{ opcao.rotulo }}</span>
+                  </button>
+                }
+              </div>
+              <button
+                class="seta-carrossel-avatar"
+                type="button"
+                aria-label="Próximos avatares de animais"
+                [disabled]="!podeAvancar.animais()"
+                (click)="moverCarrossel('animais', 1)"
+              >
+                ›
+              </button>
+            </div>
+          </section>
+
+          <section class="secao-carrossel-avatar" aria-labelledby="titulo-femininas">
+            <h4 id="titulo-femininas">Mulheres</h4>
+            <div class="carrossel-avatar" aria-label="Avatares femininos">
+              <button
+                class="seta-carrossel-avatar"
+                type="button"
+                aria-label="Avatares femininos anteriores"
+                [disabled]="!podeVoltar.femininos()"
+                (click)="moverCarrossel('femininos', -1)"
+              >
+                ‹
+              </button>
+              <div #trilhoFemininas class="trilho-carrossel-avatar" (scroll)="atualizarSetas('femininos')">
+                @for (opcao of opcoesFemininas; track opcao.id) {
+                  <button
+                    class="opcao-carrossel-avatar"
+                    type="button"
+                    [class.selecionado]="selecionado() === opcao.id"
+                    [attr.aria-pressed]="selecionado() === opcao.id"
+                    [attr.aria-label]="'Selecionar ' + opcao.descricao"
+                    [title]="opcao.descricao"
+                    (click)="selecionar(opcao.id)"
+                  >
+                    <img [src]="uri(opcao.id)" alt="" loading="lazy" />
+                    <span>{{ opcao.rotulo }}</span>
+                  </button>
+                }
+              </div>
+              <button
+                class="seta-carrossel-avatar"
+                type="button"
+                aria-label="Próximos avatares femininos"
+                [disabled]="!podeAvancar.femininos()"
+                (click)="moverCarrossel('femininos', 1)"
+              >
+                ›
+              </button>
+            </div>
+          </section>
+
+          <section class="secao-carrossel-avatar" aria-labelledby="titulo-masculinos">
+            <h4 id="titulo-masculinos">Homens</h4>
+            <div class="carrossel-avatar" aria-label="Avatares masculinos">
+              <button
+                class="seta-carrossel-avatar"
+                type="button"
+                aria-label="Avatares masculinos anteriores"
+                [disabled]="!podeVoltar.masculinos()"
+                (click)="moverCarrossel('masculinos', -1)"
+              >
+                ‹
+              </button>
+              <div #trilhoMasculinos class="trilho-carrossel-avatar" (scroll)="atualizarSetas('masculinos')">
+                @for (opcao of opcoesMasculinas; track opcao.id) {
+                  <button
+                    class="opcao-carrossel-avatar"
+                    type="button"
+                    [class.selecionado]="selecionado() === opcao.id"
+                    [attr.aria-pressed]="selecionado() === opcao.id"
+                    [attr.aria-label]="'Selecionar ' + opcao.descricao"
+                    [title]="opcao.descricao"
+                    (click)="selecionar(opcao.id)"
+                  >
+                    <img [src]="uri(opcao.id)" alt="" loading="lazy" />
+                    <span>{{ opcao.rotulo }}</span>
+                  </button>
+                }
+              </div>
+              <button
+                class="seta-carrossel-avatar"
+                type="button"
+                aria-label="Próximos avatares masculinos"
+                [disabled]="!podeAvancar.masculinos()"
+                (click)="moverCarrossel('masculinos', 1)"
+              >
+                ›
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <div class="acoes-modal-avatar">
+          @if (arquivoFoto()) {
+            <button
+              class="botao botao-destaque"
+              type="button"
+              [disabled]="salvando()"
+              (click)="salvarFoto()"
+            >
+              {{ salvando() ? 'Salvando…' : 'Salvar foto' }}
+            </button>
+          } @else {
+            <button
+              class="botao botao-destaque"
+              type="button"
+              [disabled]="!selecionado() || salvando() || confirmandoRemocao()"
+              (click)="confirmar()"
+            >
+              {{ salvando() ? 'Salvando…' : 'Salvar avatar' }}
+            </button>
+          }
+          <button
+            class="botao botao-contorno"
+            type="button"
+            [disabled]="salvando()"
+            (click)="cancelar()"
+          >
+            Cancelar
+          </button>
+        </div>
+      </section>
     </div>
   }
 
-  @if (mensagem()) {
+  @if (mensagem() && !modalAberto()) {
     <p class="mensagem-avatar" role="status">{{ mensagem() }}</p>
   }
 </section>

@@ -1,0 +1,73 @@
+<section class="pagina-notificacoes">
+  <header>
+    <p class="sobretitulo">Configurações</p>
+    <h1>Notificações por e-mail</h1>
+  </header>
+
+  @if (carregando()) {
+    <p role="status" class="estado">Carregando preferências…</p>
+  } @else {
+    @if (mensagem()) { <p role="status" class="sucesso">{{ mensagem() }}</p> }
+    @if (erro()) { <p role="alert" class="erro">{{ erro() }}</p> }
+
+    <section class="painel">
+      <h2>Canais</h2>
+      <label class="toggle">
+        <input type="checkbox" [(ngModel)]="emailAtivo" />
+        <span><strong>Receber notificações por e-mail</strong><small>Aplicado aos próximos resultados de novas doações.</small></span>
+      </label>
+    </section>
+
+    <section class="painel">
+      <div class="cabecalho-categorias-notificacoes">
+        <h2>Categorias de interesse</h2>
+        <div>
+          <button type="button" (click)="selecionarTodasCategorias()">Selecionar todas</button>
+          <button type="button" (click)="limparCategorias()">Limpar seleção</button>
+        </div>
+      </div>
+      <div class="categorias">
+        @for (categoria of categorias(); track categoria.id) {
+          <label class="categoria">
+            <input
+              type="checkbox"
+              [checked]="estaSelecionada(categoria.id)"
+              (change)="alternarInteresse(categoria, $any($event.target).checked)"
+            />
+            <span><strong>{{ categoria.nome }}</strong>@if (categoria.descricao) { <small>{{ categoria.descricao }}</small> }</span>
+          </label>
+        }
+      </div>
+
+      @if (interesses().length > 0) {
+        <div class="selecionadas">
+          <strong>Selecionadas:</strong>
+          @for (categoria of interesses(); track categoria.id) {
+            <button type="button" (click)="removerInteresse(categoria.id)">{{ categoria.nome }} ×</button>
+          }
+        </div>
+      }
+
+      <button class="salvar" type="button" [disabled]="salvando()" (click)="salvar()">
+        {{ salvando() ? 'Salvando…' : 'Salvar preferências' }}
+      </button>
+    </section>
+
+    <section class="painel">
+      <h2>Histórico de notificações</h2>
+      @if (historico().length === 0) {
+        <p class="estado">Nenhuma notificação registrada.</p>
+      } @else {
+        <div class="historico">
+          @for (item of historico(); track item.id) {
+            <article>
+              <div><strong>{{ item.destinatario_email }}</strong><small>{{ item.criado_em }}</small></div>
+              <span class="resultado" [attr.data-resultado]="item.resultado">{{ item.resultado }}</span>
+              @if (item.erro) { <p>{{ item.erro }}</p> }
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+</section>

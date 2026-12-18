@@ -144,10 +144,10 @@
       <small class="erro-validacao" role="alert">{{ erro }}</small>
     }
     <button class="botao botao-destaque botao-largo" type="submit" [disabled]="enviando()">
-      {{ enviando() ? 'Criando conta...' : 'Criar ' + (tipoCadastro() === 'empresa' ? 'conta da empresa' : 'conta da ONG') }}
+      {{ enviando() ? 'Enviando...' : 'Criar ' + (tipoCadastro() === 'empresa' ? 'conta da empresa' : 'conta da ONG') }}
     </button>
     @if (mensagem()) {
-      <p class="aviso-formulario" role="status">{{ mensagem() }}</p>
+      <p class="aviso-formulario" role="alert">{{ mensagem() }}</p>
     }
     <p class="texto-login">
       Já tem uma conta? <a routerLink="/entrar">Entrar</a>

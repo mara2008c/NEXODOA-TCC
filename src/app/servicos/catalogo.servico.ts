@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { urlApi } from '../configuracao';
+import { urlApi } from '../configuracao-api';
 import {
   CategoriaCatalogo,
   DadosEmpresa,
@@ -51,11 +51,23 @@ export class CatalogoServico {
     return this.http.get<DoacaoCatalogo[]>(`${urlApi}/doacoes/minhas`);
   }
 
+  listarSalvos(): Observable<DoacaoCatalogo[]> {
+    return this.http.get<DoacaoCatalogo[]>(`${urlApi}/salvos`);
+  }
+
+  salvarDoacao(doacaoId: string): Observable<{ salvo: boolean }> {
+    return this.http.post<{ salvo: boolean }>(`${urlApi}/salvos`, { doacaoId });
+  }
+
+  removerSalvo(doacaoId: string): Observable<void> {
+    return this.http.delete<void>(`${urlApi}/salvos/${encodeURIComponent(doacaoId)}`);
+  }
+
   criarDoacao(
     dados: DadosNovaDoacao,
-  ): Observable<DoacaoCatalogo & { notificacoes: { enviadas: number; falhas: number } }> {
+  ): Observable<DoacaoCatalogo & { notificacoes: { enviadas?: number; disparadas?: number; falhas: number } }> {
     return this.http.post<
-      DoacaoCatalogo & { notificacoes: { enviadas: number; falhas: number } }
+      DoacaoCatalogo & { notificacoes: { enviadas?: number; disparadas?: number; falhas: number } }
     >(`${urlApi}/doacoes`, dados);
   }
 
@@ -122,8 +134,8 @@ export class CatalogoServico {
     return this.http.get<HistoricoDoacao[]>(`${urlApi}/doacoes/${id}/historico`);
   }
 
-  obterContato(id: string): Observable<{ url: string }> {
-    return this.http.get<{ url: string }>(
+  obterContato(id: string): Observable<{ mensagem: string; codigo: string }> {
+    return this.http.get<{ mensagem: string; codigo: string }>(
       `${urlApi}/doacoes/${id}/contato`,
     );
   }
@@ -139,12 +151,34 @@ export class CatalogoServico {
     );
   }
 
+  denunciarUsuario(
+    doacaoId: string,
+    dados: {
+      categoria: string;
+      descricao: string;
+      ocorridoEm: string;
+      evidencias: File[];
+    },
+  ): Observable<{ id: string; situacao: string }> {
+    const formulario = new FormData();
+    formulario.append('categoria', dados.categoria);
+    formulario.append('descricao', dados.descricao);
+    if (dados.ocorridoEm) formulario.append('ocorridoEm', dados.ocorridoEm);
+    for (const evidencia of dados.evidencias) {
+      formulario.append('evidencias', evidencia, evidencia.name);
+    }
+    return this.http.post<{ id: string; situacao: string }>(
+      `${urlApi}/doacoes/${encodeURIComponent(doacaoId)}/denuncias-usuario`,
+      formulario,
+    );
+  }
+
   listarNotificacoes(): Observable<NotificacaoDoacao[]> {
     return this.http.get<NotificacaoDoacao[]>(`${urlApi}/notificacoes`);
   }
 
   urlImagem(url: string): string {
-    return new URL(url, urlApi).toString();
+    return new URL(url, new URL(`${urlApi}/`, window.location.origin)).toString();
   }
 
   listarMeusInteresses(): Observable<CategoriaCatalogo[]> {

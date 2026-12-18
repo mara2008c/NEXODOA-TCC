@@ -4,10 +4,14 @@
       <h1>Notificações</h1>
       <p>Histórico de tentativas reais de e-mail para empresas interessadas.</p>
     </div>
+    <button class="botao botao-contorno" type="button" (click)="carregar()" [disabled]="carregando">
+      {{ carregando ? 'Atualizando…' : 'Atualizar' }}
+    </button>
   </header>
 
   @if (erro) {
     <p role="alert">{{ erro }}</p>
+    <button class="botao botao-contorno" type="button" (click)="carregar()">Tentar novamente</button>
   }
   @if (carregando) {
     <p role="status">Carregando histórico…</p>

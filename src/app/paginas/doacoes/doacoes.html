@@ -7,75 +7,159 @@
     <a class="botao botao-destaque" routerLink="/publicar">Publicar doação</a>
   </header>
 
-  <div class="filtros-catalogo">
-    <label class="campo">
-      <span class="leitor-tela">Buscar produto ou doador</span>
-      <input
-        #busca
-        type="search"
-        placeholder="⌕  Buscar produto ou doador"
-        [value]="termoBusca()"
-        (input)="atualizarBusca(busca.value)"
-      />
-    </label>
-    <label class="campo">
-      <span class="leitor-tela">Categoria</span>
-      <select
-        #filtroCategoria
-        [value]="categoriaSelecionada()"
-        (change)="atualizarCategoria(filtroCategoria.value)"
-      >
-        <option value="">Todas as categorias</option>
-        @for (categoria of categorias(); track categoria.id) {
-          <option [value]="categoria.id">{{ categoria.nome }}</option>
-        }
-      </select>
-    </label>
-    <label class="campo">
-      <span class="leitor-tela">Localização</span>
-      <select
-        #filtroLocalizacao
-        [value]="localizacaoSelecionada()"
-        (change)="atualizarLocalizacao(filtroLocalizacao.value)"
-      >
-        <option value="">Todas as localizações</option>
-        @for (localizacao of localizacoes(); track localizacao) {
-          <option [value]="localizacao">{{ localizacao }}</option>
-        }
-      </select>
-    </label>
-    <label class="campo">
-      <span class="leitor-tela">Quantidade</span>
-      <input
-        #filtroQuantidade
-        type="search"
-        placeholder="Filtrar quantidade"
-        [value]="quantidadeSelecionada()"
-        (input)="atualizarQuantidade(filtroQuantidade.value)"
-      />
-    </label>
-    <label class="campo">
-      <span class="leitor-tela">Estado de conservação</span>
-      <select
-        #filtroConservacao
-        [value]="conservacaoSelecionada()"
-        (change)="atualizarConservacao(filtroConservacao.value)"
-      >
-        <option value="">Qualquer conservação</option>
-        @for (conservacao of conservacoes(); track conservacao) {
-          <option [value]="conservacao">{{ formatarConservacao(conservacao) }}</option>
-        }
-      </select>
-    </label>
-    <p aria-live="polite">
-      Mostrando {{ doacoesFiltradas().length }} de {{ doacoes().length }} doações disponíveis.
-    </p>
-    @if (filtrosAtivos()) {
-      <button class="botao botao-contorno limpar-filtros" type="button" (click)="limparFiltros()">
-        Limpar filtros
-      </button>
+  <div class="catalogo-com-filtros">
+    @if (filtrosMobileAbertos()) {
+      <button
+        class="fundo-filtros-catalogo"
+        type="button"
+        aria-label="Fechar painel de filtros"
+        (click)="fecharFiltrosMobile()"
+      ></button>
     }
-  </div>
+
+    <aside
+      #painelFiltros
+      id="painel-filtros-catalogo"
+      class="painel-filtros-catalogo"
+      [class.aberto]="filtrosMobileAbertos()"
+      [attr.role]="filtrosMobileAbertos() ? 'dialog' : null"
+      [attr.aria-modal]="filtrosMobileAbertos() ? 'true' : null"
+      aria-labelledby="titulo-filtros-catalogo"
+      tabindex="-1"
+      (keydown)="gerenciarTecladoFiltros($event)"
+    >
+      <div class="cabecalho-filtros-catalogo">
+        <div>
+          <h2 id="titulo-filtros-catalogo">Filtros</h2>
+          <span class="contador-filtros-catalogo">
+            {{ filtrosAtivosQuantidade() }} ativos
+          </span>
+        </div>
+        <button
+          class="fechar-filtros-catalogo"
+          type="button"
+          aria-label="Fechar filtros"
+          (click)="fecharFiltrosMobile()"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="filtros-catalogo">
+        <details class="grupo-filtro-catalogo" open>
+          <summary>Categoria</summary>
+          <label class="campo">
+            <span>Categoria da doação</span>
+            <select
+              #filtroCategoria
+              [value]="categoriaSelecionada()"
+              (change)="atualizarCategoria(filtroCategoria.value)"
+            >
+              <option value="">Todas as categorias</option>
+              @for (categoria of categorias(); track categoria.id) {
+                <option [value]="categoria.id">{{ categoria.nome }}</option>
+              }
+            </select>
+          </label>
+        </details>
+
+        <details class="grupo-filtro-catalogo" open>
+          <summary>Localização</summary>
+          <label class="campo">
+            <span>Cidade e estado</span>
+            <select
+              #filtroLocalizacao
+              [value]="localizacaoSelecionada()"
+              (change)="atualizarLocalizacao(filtroLocalizacao.value)"
+            >
+              <option value="">Todas as localizações</option>
+              @for (localizacao of localizacoes(); track localizacao) {
+                <option [value]="localizacao">{{ localizacao }}</option>
+              }
+            </select>
+          </label>
+        </details>
+
+        <details class="grupo-filtro-catalogo" open>
+          <summary>Quantidade</summary>
+          <label class="campo">
+            <span>Quantidade disponível</span>
+            <input
+              #filtroQuantidade
+              type="search"
+              placeholder="Ex.: 10 unidades"
+              [value]="quantidadeSelecionada()"
+              (input)="atualizarQuantidade(filtroQuantidade.value)"
+            />
+          </label>
+        </details>
+
+        <details class="grupo-filtro-catalogo" open>
+          <summary>Conservação</summary>
+          <label class="campo">
+            <span>Estado do produto</span>
+            <select
+              #filtroConservacao
+              [value]="conservacaoSelecionada()"
+              (change)="atualizarConservacao(filtroConservacao.value)"
+            >
+              <option value="">Qualquer conservação</option>
+              @for (conservacao of conservacoes(); track conservacao) {
+                <option [value]="conservacao">{{ formatarConservacao(conservacao) }}</option>
+              }
+            </select>
+          </label>
+        </details>
+
+        <button
+          class="botao botao-contorno limpar-filtros"
+          type="button"
+          (click)="limparFiltros()"
+        >
+          Limpar filtros
+        </button>
+      </div>
+    </aside>
+
+    <section
+      class="resultados-catalogo"
+      aria-label="Resultados do catálogo"
+      [attr.inert]="filtrosMobileAbertos() ? '' : null"
+    >
+      <label class="busca-catalogo-principal">
+        <span class="leitor-tela">Buscar Produto ou doador</span>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8" />
+          <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" />
+        </svg>
+        <input
+          #buscaCatalogo
+          type="search"
+          placeholder="Buscar Produto ou doador"
+          [value]="termoBusca()"
+          (input)="atualizarBusca(buscaCatalogo.value)"
+        />
+      </label>
+
+      <div class="barra-resultados-catalogo">
+        <button
+          #botaoFiltrosMobile
+          class="botao-filtros-mobile"
+          type="button"
+          aria-controls="painel-filtros-catalogo"
+          [attr.aria-expanded]="filtrosMobileAbertos()"
+          [attr.aria-label]="'Filtros, ' + filtrosAtivosQuantidade() + ' ativos'"
+          (click)="abrirFiltrosMobile()"
+        >
+          <span aria-hidden="true">☷</span>
+          Filtros
+          <span class="contador-filtros-mobile">{{ filtrosAtivosQuantidade() }}</span>
+        </button>
+        <p aria-live="polite">
+          Mostrando {{ doacoesFiltradas().length }} de {{ doacoes().length }} doações disponíveis.
+        </p>
+      </div>
+      @if (erroSalvos()) { <p class="aviso-formulario" role="alert">{{ erroSalvos() }}</p> }
 
   @if (carregando()) {
     <section class="estado-catalogo-vazio" role="status" aria-live="polite">
@@ -108,6 +192,20 @@
             </div>
           }
           <div class="conteudo-doacao">
+            @if (autenticacao.usuario()) {
+              <button
+                class="botao-salvar-doacao"
+                type="button"
+                [class.ativo]="salvosIds().has(doacao.id)"
+                [disabled]="salvandoSalvoId() === doacao.id"
+                [attr.aria-pressed]="salvosIds().has(doacao.id)"
+                [attr.aria-label]="salvosIds().has(doacao.id) ? 'Remover dos salvos' : 'Salvar doação'"
+                [title]="salvosIds().has(doacao.id) ? 'Remover dos salvos' : 'Salvar doação'"
+                (click)="alternarSalvo(doacao.id)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </button>
+            }
             <div class="etiquetas-doacao">
               <span class="etiqueta-categoria">{{ doacao.categoria.nome }}</span>
               <span class="etiqueta-situacao">{{ formatarSituacao(doacao.situacao) }}</span>
@@ -150,18 +248,6 @@
                   @if (
                     autenticacao.usuario()?.perfil === 'ORGANIZACAO_RECEPTORA'
                   ) {
-                    @if (contatoLinkId() === dados.id && contatoUrl()) {
-                      <a class="botao botao-destaque" [href]="contatoUrl()" target="_blank" rel="noopener noreferrer">
-                        Abrir conversa no WhatsApp
-                      </a>
-                    } @else {
-                      <button class="botao botao-contorno" type="button" [disabled]="contatoId() === dados.id" (click)="obterContato(dados.id)">
-                        {{ contatoId() === dados.id ? 'Obtendo contato…' : 'Contatar via WhatsApp' }}
-                      </button>
-                    }
-                    @if (erroContato()) {
-                      <p role="alert">{{ erroContato() }}</p>
-                    }
                     @if (solicitacaoFeedback() === dados.id && mensagemSolicitacao()) {
                       <p role="status">{{ mensagemSolicitacao() }}</p>
                     } @else if (solicitacaoAberta() !== dados.id) {
@@ -214,6 +300,65 @@
                         <button class="botao botao-contorno" type="button" (click)="cancelarDenuncia()">Cancelar</button>
                       </form>
                     }
+                    @if (denunciaUsuarioFeedbackId() === dados.id && mensagemDenunciaUsuario()) {
+                      <p role="status">{{ mensagemDenunciaUsuario() }}</p>
+                    } @else if (denunciaUsuarioAberta() !== dados.id) {
+                      <button class="botao botao-contorno" type="button" (click)="abrirDenunciaUsuario(dados.id)">
+                        Denunciar usuário
+                      </button>
+                    } @else {
+                      <form
+                        class="formulario-denuncia-usuario"
+                        (submit)="enviarDenunciaUsuario(
+                          $event,
+                          dados.id,
+                          categoria.value,
+                          descricaoUsuario.value,
+                          ocorridoEm.value,
+                          evidencias.files
+                        )"
+                      >
+                        <p>
+                          A denúncia é confidencial; a identidade do denunciante não será exibida ao usuário reportado.
+                          Não envie imagens íntimas nem material sexual envolvendo menores.
+                        </p>
+                        <label class="campo">
+                          <span>Categoria</span>
+                          <select #categoria required>
+                            <option value="">Selecione</option>
+                            @for (item of categoriasDenunciaUsuario; track item.valor) {
+                              <option [value]="item.valor">{{ item.rotulo }}</option>
+                            }
+                          </select>
+                        </label>
+                        <label class="campo">
+                          <span>Quando aconteceu? (opcional)</span>
+                          <input #ocorridoEm type="date" />
+                        </label>
+                        <label class="campo">
+                          <span>Descreva o ocorrido</span>
+                          <textarea #descricaoUsuario minlength="20" maxlength="5000" rows="4" required></textarea>
+                        </label>
+                        <label class="campo">
+                          <span>Evidências permitidas (até 5 arquivos, 8 MB cada)</span>
+                          <input
+                            #evidencias
+                            type="file"
+                            accept=".jpg,.jpeg,.png,.webp,.pdf,.txt"
+                            multiple
+                          />
+                        </label>
+                        @if (erroDenunciaUsuario()) {
+                          <p role="alert">{{ erroDenunciaUsuario() }}</p>
+                        }
+                        <button class="botao botao-destaque" type="submit" [disabled]="enviandoDenunciaUsuario()">
+                          {{ enviandoDenunciaUsuario() ? 'Enviando…' : 'Enviar denúncia confidencial' }}
+                        </button>
+                        <button class="botao botao-contorno" type="button" (click)="cancelarDenunciaUsuario()">
+                          Cancelar
+                        </button>
+                      </form>
+                    }
                   }
                 }
               </section>
@@ -230,10 +375,19 @@
       } @else {
         <h2>Nenhuma doação encontrada</h2>
         <p>Tente outro termo ou ajuste os filtros selecionados.</p>
-        <button class="botao botao-contorno" type="button" (click)="limparFiltros()">
-          Limpar filtros
-        </button>
+        @if (termoBusca().trim()) {
+          <button class="botao botao-contorno" type="button" (click)="limparBusca()">
+            Limpar busca
+          </button>
+        }
+        @if (filtrosAtivos()) {
+          <button class="botao botao-contorno" type="button" (click)="limparFiltros()">
+            Limpar filtros
+          </button>
+        }
       }
     </section>
   }
+    </section>
+  </div>
 </section>

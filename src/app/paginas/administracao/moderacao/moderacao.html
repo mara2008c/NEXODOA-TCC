@@ -1,0 +1,249 @@
+<section class="pagina-administrativa central-moderacao">
+  <header class="cabecalho-pagina">
+    <div>
+      <h1>Central de Moderação</h1>
+      <p>Investigue denúncias, aplique medidas proporcionais e revise recursos com trilha de auditoria.</p>
+    </div>
+    <button class="botao botao-contorno" type="button" (click)="carregar()">Atualizar</button>
+  </header>
+
+  @if (erro) {
+    <p class="aviso-formulario" role="alert">{{ erro }}</p>
+    <button class="botao botao-contorno" type="button" (click)="carregar()">Tentar novamente</button>
+  }
+  @if (sucesso) { <p class="aviso-formulario" role="status">{{ sucesso }}</p> }
+  @if (carregando) {
+    <p role="status">Carregando dados de moderação…</p>
+  } @else {
+    <section class="cartao-configuracao">
+      <h2>Denúncias de usuários</h2>
+      @if (denuncias.length === 0) {
+        <p>Não há denúncias de usuários registradas.</p>
+      } @else {
+        <div class="tabela-contorno">
+          <table class="tabela-administrativa">
+            <thead>
+              <tr><th>Recebida</th><th>Categoria</th><th>Usuário reportado</th><th>Status</th><th>Relações</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (denuncia of denuncias; track denuncia.id) {
+                <tr>
+                  <td>{{ denuncia.criadaEm | date:'short' }}</td>
+                  <td>{{ denuncia.categoria }}</td>
+                  <td>{{ denuncia.denunciado.nome }}<br /><small>{{ denuncia.denunciado.email }}</small></td>
+                  <td>{{ rotuloSituacao(denuncia.situacao) }}</td>
+                  <td>{{ denuncia.denunciasRelacionadas }} denúncias · {{ denuncia.evidencias }} evidências</td>
+                  <td>
+                    <button class="botao botao-contorno" type="button" (click)="selecionarDenuncia(denuncia)">
+                      Investigar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    @if (denunciaSelecionada; as denuncia) {
+      <section class="cartao-configuracao detalhe-moderacao">
+        <h2>Investigação · {{ denuncia.categoria }}</h2>
+        <p><strong>Usuário reportado:</strong> {{ denuncia.denunciado.nome }} · {{ denuncia.denunciado.email }}</p>
+        <p><strong>Conta:</strong> {{ denuncia.denunciado.perfil }} · ID {{ denuncia.denunciado.id }}</p>
+        <p><strong>Registrada:</strong> {{ denuncia.criadaEm | date:'medium' }}
+          @if (denuncia.ocorridoEm) { · <strong>Ocorrido em:</strong> {{ denuncia.ocorridoEm | date:'mediumDate' }} }
+        </p>
+        @if (denuncia.denunciante) {
+          <p><strong>Denunciante (confidencial):</strong> {{ denuncia.denunciante.nome }} · {{ denuncia.denunciante.email }}</p>
+        } @else {
+          <p><strong>Denunciante:</strong> conta removida ou anonimizada</p>
+        }
+        @if (denuncia.referencia) {
+          <p><strong>Referência:</strong> {{ denuncia.referencia.tipo }} · {{ denuncia.referencia.titulo }} ({{ denuncia.referencia.id }})</p>
+        }
+        <h3>Relato</h3>
+        <p class="texto-relato">{{ denuncia.descricao }}</p>
+
+        <h3>Evidências</h3>
+        @if (denuncia.evidencias.length === 0) {
+          <p>Nenhuma evidência anexada.</p>
+        } @else {
+          <ul>
+            @for (evidencia of denuncia.evidencias; track evidencia.id) {
+              <li>
+                <a [href]="evidencia.url" target="_blank" rel="noopener">
+                  {{ evidencia.nome }}
+                </a>
+                · {{ evidencia.tipo }} · {{ evidencia.tamanhoBytes / 1024 | number:'1.0-0' }} KB
+                @if (evidencia.preservada) {
+                  · <strong>Preservação legal</strong>
+                } @else if (evidencia.retencaoAte) {
+                  · retenção até {{ evidencia.retencaoAte | date:'short' }}
+                } @else {
+                  · caso ainda em análise
+                }
+                @if (evidencia.motivoPreservacao) {
+                  <p>Justificativa de preservação: {{ evidencia.motivoPreservacao }}</p>
+                }
+                <button class="botao botao-contorno" type="button" (click)="atualizarPreservacao(evidencia)">
+                  {{ evidencia.preservada ? 'Encerrar preservação' : 'Preservar evidência' }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
+
+        <h3>Histórico relacionado</h3>
+        @if (denuncia.relacionadas.length === 0) {
+          <p>Sem outras denúncias relacionadas.</p>
+        } @else {
+          <ul>
+            @for (relacionada of denuncia.relacionadas; track relacionada.id) {
+              <li>{{ relacionada.categoria }} · {{ rotuloSituacao(relacionada.situacao) }} · {{ relacionada.criadaEm | date:'short' }}</li>
+            }
+          </ul>
+        }
+        @if (denuncia.historico.length > 0) {
+          <h3>Auditoria deste caso</h3>
+          <ul>
+            @for (evento of denuncia.historico; track evento.id) {
+              <li>{{ evento.criadaEm | date:'short' }} · {{ evento.acao }} · {{ evento.administrador ?? 'Conta removida' }} · {{ evento.detalhes }}</li>
+            }
+          </ul>
+        }
+
+        <form class="formulario-moderacao" (submit)="atualizarDenuncia($event, situacao.value, decisao.value)">
+          <label class="campo">
+            <span>Status da investigação</span>
+            <select #situacao [value]="denuncia.situacao">
+              <option value="ABERTA">Aberta</option>
+              <option value="EM_INVESTIGACAO">Em investigação</option>
+              <option value="CONFIRMADA">Confirmada</option>
+              <option value="IMPROCEDENTE">Improcedente</option>
+              <option value="ARQUIVADA">Arquivada</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Fundamentação/observações</span>
+            <textarea #decisao maxlength="2000" rows="3">{{ denuncia.decisao ?? '' }}</textarea>
+          </label>
+          <button class="botao botao-destaque" type="submit">Salvar análise</button>
+        </form>
+
+        @if (denuncia.situacao === 'CONFIRMADA') {
+          <h3>Aplicar medida administrativa</h3>
+          <p>Uma denúncia não gera sanção automaticamente. Registre a fundamentação e selecione a medida proporcional após a análise.</p>
+          <form class="formulario-moderacao" (submit)="aplicarPenalidade($event, tipo.value, categoria.value, motivo.value, duracao.value, observacoes.value)">
+            <label class="campo">
+              <span>Medida</span>
+              <select #tipo required>
+                <option value="">Selecione</option>
+                <option value="ADVERTENCIA">Advertência formal</option>
+                <option value="RESTRICAO_TEMPORARIA">Restrição temporária</option>
+                <option value="SUSPENSAO_TEMPORARIA">Suspensão temporária</option>
+                <option value="BANIMENTO_DEFINITIVO">Banimento definitivo</option>
+              </select>
+            </label>
+            <label class="campo">
+              <span>Categoria da violação</span>
+              <select #categoria required>
+                @for (item of categorias; track item[0]) {
+                  <option [value]="item[0]">{{ item[1] }}</option>
+                }
+              </select>
+            </label>
+            <label class="campo">
+              <span>Motivo da decisão</span>
+              <textarea #motivo minlength="10" maxlength="1000" rows="3" required></textarea>
+            </label>
+            <label class="campo">
+              <span>Duração em horas (somente medidas temporárias)</span>
+              <input #duracao type="number" min="1" max="8760" />
+            </label>
+            <label class="campo">
+              <span>Observações administrativas (opcional)</span>
+              <textarea #observacoes maxlength="2000" rows="2"></textarea>
+            </label>
+            <button class="botao botao-perigo" type="submit">Aplicar medida</button>
+          </form>
+        }
+      </section>
+    }
+
+    <section class="cartao-configuracao">
+      <h2>Recursos pendentes</h2>
+      @if (recursos.length === 0) {
+        <p>Não há recursos registrados.</p>
+      } @else {
+        @for (recurso of recursos; track recurso.id) {
+          <article class="item-moderacao">
+            <h3>{{ recurso.usuario.nome }} · {{ recurso.penalidade.tipo }}</h3>
+            <p><strong>Fundamento original:</strong> {{ recurso.penalidade.motivo }}</p>
+            <p><strong>Informações do recurso:</strong> {{ recurso.informacao }}</p>
+            <p>{{ recurso.criadaEm | date:'medium' }} · {{ recurso.situacao }}</p>
+            @if (recurso.situacao === 'PENDENTE') {
+              @if (recurso.podeRevisar) {
+                <button class="botao botao-contorno" type="button" (click)="decidirRecurso(recurso, 'MANTER_PENALIDADE')">Manter penalidade</button>
+                <button class="botao botao-destaque" type="button" (click)="decidirRecurso(recurso, 'REMOVER_PENALIDADE')">Remover penalidade</button>
+              } @else {
+                <p role="note">Este recurso deve ser analisado por outro administrador.</p>
+              }
+            } @else if (recurso.decisao) {
+              <p><strong>Decisão:</strong> {{ recurso.decisao }}</p>
+            }
+          </article>
+        }
+      }
+    </section>
+
+    <section class="cartao-configuracao">
+      <h2>Usuários reincidentes</h2>
+      <p>Indicadores consideram denúncias confirmadas e penalidades registradas, não relatos não comprovados.</p>
+      @if (reincidencias.length === 0) {
+        <p>Não há reincidências registradas.</p>
+      } @else {
+        <ul>
+          @for (usuario of reincidencias; track usuario.id) {
+            <li>{{ usuario.nome }} · {{ usuario.confirmadas }} denúncias confirmadas · {{ usuario.penalidades }} penalidades</li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="cartao-configuracao">
+      <h2>Penalidades e remoções</h2>
+      @if (penalidades.length === 0) {
+        <p>Não há penalidades registradas.</p>
+      } @else {
+        @for (penalidade of penalidades; track penalidade.id) {
+          <article class="item-moderacao">
+            <h3>{{ penalidade.usuario.nome }} · {{ penalidade.tipo }} · {{ penalidade.situacao }}</h3>
+            <p>{{ penalidade.motivo }} · {{ penalidade.categoria }}</p>
+            <p>Aplicada por {{ penalidade.administrador }} em {{ penalidade.criadaEm | date:'short' }}
+              @if (penalidade.expiraEm) { · expira {{ penalidade.expiraEm | date:'short' }} }
+            </p>
+            @if (penalidade.situacao === 'ATIVA') {
+              <button class="botao botao-contorno" type="button" (click)="removerPenalidade(penalidade)">Remover penalidade</button>
+            } @else if (penalidade.motivoRemocao) {
+              <p>Remoção: {{ penalidade.motivoRemocao }}</p>
+            }
+          </article>
+        }
+      }
+    </section>
+
+    <section class="cartao-configuracao">
+      <h2>Histórico de auditoria</h2>
+      @if (auditoria.length === 0) {
+        <p>Ainda não há ações de moderação registradas.</p>
+      } @else {
+        <ol>
+          @for (evento of auditoria; track evento.id) {
+            <li>{{ evento.criadaEm | date:'short' }} · {{ evento.acao }} · administrador: {{ evento.ator }} · usuário: {{ evento.alvo ?? 'removido' }} · {{ evento.detalhes }}</li>
+          }
+        </ol>
+      }
+    </section>
+  }
+</section>

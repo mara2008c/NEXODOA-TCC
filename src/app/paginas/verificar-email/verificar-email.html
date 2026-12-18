@@ -1,9 +1,18 @@
 <section class="recuperacao">
   <p class="sobretitulo">Verificação de e-mail</p>
-  <h1>Confirme seu endereço eletrônico</h1>
+  <h1>Confirme seu e-mail</h1>
+
+  @if (email) {
+    <p class="descricao-recuperacao">Se o cadastro puder ser confirmado, um código de 6 dígitos foi enviado para:</p>
+    <p class="email-verificacao">{{ emailProtegido }}</p>
+    <p class="prazo-verificacao">Validade do código: até 10 minutos · {{ formatarTempo(segundosRestantes()) }}</p>
+    @if (segundosRestantes() === 0) {
+      <p class="aviso-expiracao" role="status">O prazo terminou. Solicite um novo código.</p>
+    }
+  }
 
   @if (carregando()) {
-    <p role="status">Confirmando e-mail...</p>
+    <p role="status">Confirmando seu e-mail...</p>
   }
   @if (mensagem()) {
     <p class="aviso-formulario" role="status">{{ mensagem() }}</p>
@@ -12,8 +21,48 @@
     <p class="aviso-formulario" role="alert">{{ erro() }}</p>
   }
 
+  @if (!token && email && !verificacaoConcluida()) {
+    <form class="cartao-formulario" [formGroup]="formulario" (ngSubmit)="confirmarCodigo()" novalidate>
+      <label class="campo">
+        <span>Código de confirmação</span>
+        <input
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]{6}"
+          placeholder="000000"
+          class="campo-codigo"
+          formControlName="codigo"
+          [attr.aria-invalid]="formulario.controls.codigo.invalid && formulario.controls.codigo.touched ? 'true' : null"
+        />
+        @if (formulario.controls.codigo.touched && formulario.controls.codigo.invalid) {
+          <small class="erro-validacao" role="alert">Informe o código de seis dígitos.</small>
+        }
+      </label>
+      <button class="botao botao-destaque botao-largo" type="submit" [disabled]="carregando() || reenviando() || !formulario.valid">
+        {{ carregando() ? 'Validando…' : 'Confirmar código' }}
+      </button>
+    </form>
+  }
+
   <div class="acoes-recuperacao">
-    <a class="botao botao-destaque" routerLink="/reenviar-verificacao">Enviar novo link</a>
-    <a class="botao botao-contorno" routerLink="/entrar">Voltar para entrar</a>
+    @if (!token && email && !verificacaoConcluida()) {
+      <button class="botao botao-contorno" type="button" (click)="reenviarCodigo()" [disabled]="reenviando() || carregando() || segundosParaReenviar() > 0">
+        @if (reenviando()) {
+          Enviando código…
+        } @else if (segundosParaReenviar() > 0) {
+          Reenviar em {{ formatarTempo(segundosParaReenviar()) }}
+        } @else {
+          Reenviar código
+        }
+      </button>
+      <a class="botao botao-contorno" routerLink="/cadastro">Voltar ao cadastro</a>
+    }
+    @if (verificacaoConcluida()) {
+      <a class="botao botao-destaque" [routerLink]="destino()">Continuar para o NexoDoa</a>
+    } @else {
+      <p class="descricao-recuperacao">A conta só será criada e liberada após a confirmação do código.</p>
+    }
   </div>
 </section>

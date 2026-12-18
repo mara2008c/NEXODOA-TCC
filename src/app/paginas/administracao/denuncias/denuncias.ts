@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { DenunciaAdministracao } from '../../../modelos/administracao';
 import { AdministracaoServico } from '../../../servicos/administracao.servico';
@@ -10,6 +10,7 @@ import { AdministracaoServico } from '../../../servicos/administracao.servico';
 })
 export class DenunciasAdministrativo implements OnInit {
   protected readonly administracao = inject(AdministracaoServico);
+  private readonly alteracoes = inject(ChangeDetectorRef);
   protected denuncias: DenunciaAdministracao[] = [];
   protected carregando = true;
   protected erro = '';
@@ -32,6 +33,7 @@ export class DenunciasAdministrativo implements OnInit {
       );
     } finally {
       this.carregando = false;
+      this.alteracoes.detectChanges();
     }
   }
 
@@ -54,6 +56,8 @@ export class DenunciasAdministrativo implements OnInit {
         erro,
         'Não foi possível atualizar a denúncia.',
       );
+    } finally {
+      this.alteracoes.detectChanges();
     }
   }
 }

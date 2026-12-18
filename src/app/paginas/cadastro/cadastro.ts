@@ -126,7 +126,9 @@ export class Cadastro {
     this.autenticacao.cadastrar(dados).subscribe({
       next: () => {
         this.enviando.set(false);
-        void this.roteador.navigateByUrl('/verificar-email');
+        void this.roteador.navigate(['/verificar-email'], {
+          queryParams: { email: valores.email },
+        });
       },
       error: (erro: unknown) => {
         this.enviando.set(false);

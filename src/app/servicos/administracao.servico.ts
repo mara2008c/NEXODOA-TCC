@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, timeout } from 'rxjs';
 import {
   CategoriaAdministracao,
   DenunciaAdministracao,
@@ -8,16 +8,21 @@ import {
   EmpresaAdministracao,
   NotificacaoAdministracao,
 } from '../modelos/administracao';
-import { urlApi } from '../configuracao';
+import { urlApi } from '../configuracao-api';
 
 @Injectable({ providedIn: 'root' })
 export class AdministracaoServico {
   private readonly http = inject(HttpClient);
+  private readonly tempoLimiteMs = 8000;
+
+  private comTempoLimite<T>(requisicao: Observable<T>): Observable<T> {
+    return requisicao.pipe(timeout(this.tempoLimiteMs));
+  }
 
   listarCategorias(): Observable<CategoriaAdministracao[]> {
-    return this.http.get<CategoriaAdministracao[]>(
+    return this.comTempoLimite(this.http.get<CategoriaAdministracao[]>(
       `${urlApi}/admin/categorias`,
-    );
+    ))
   }
 
   criarCategoria(dados: { nome: string; descricao?: string }) {
@@ -39,9 +44,9 @@ export class AdministracaoServico {
 
   listarEmpresas(busca = ''): Observable<EmpresaAdministracao[]> {
     const parametros = busca ? new HttpParams().set('busca', busca) : undefined;
-    return this.http.get<EmpresaAdministracao[]>(`${urlApi}/admin/empresas`, {
+    return this.comTempoLimite(this.http.get<EmpresaAdministracao[]>(`${urlApi}/admin/empresas`, {
       params: parametros,
-    });
+    }));
   }
 
   atualizarAtividadeEmpresa(id: string, ativa: boolean) {
@@ -52,20 +57,41 @@ export class AdministracaoServico {
   }
 
   listarDoacoes(): Observable<DoacaoAdministracao[]> {
-    return this.http.get<DoacaoAdministracao[]>(`${urlApi}/admin/doacoes`);
+    return this.comTempoLimite(this.http.get<DoacaoAdministracao[]>(`${urlApi}/admin/doacoes`));
   }
 
-  cancelarDoacao(id: string) {
-    return this.http.post<{ id: string; situacao: string }>(
+  cancelarDoacao(id: string, motivo = '') {
+    return this.comTempoLimite(this.http.post<{ id: string; situacao: string }>(
       `${urlApi}/admin/doacoes/${id}/cancelar`,
-      {},
-    );
+      motivo ? { motivo } : {},
+    ));
+  }
+
+  revisarDoacao(id: string, motivo: string) {
+    return this.comTempoLimite(this.http.patch<{ id: string; situacao: string }>(
+      `${urlApi}/admin/doacoes/${id}/revisar`,
+      { motivo },
+    ));
+  }
+
+  rejeitarDoacao(id: string, motivo: string) {
+    return this.comTempoLimite(this.http.patch<{ id: string; situacao: string }>(
+      `${urlApi}/admin/doacoes/${id}/rejeitar`,
+      { motivo },
+    ));
+  }
+
+  liberarDoacao(id: string, motivo = '') {
+    return this.comTempoLimite(this.http.patch<{ id: string; situacao: string }>(
+      `${urlApi}/admin/doacoes/${id}/liberar`,
+      motivo ? { motivo } : {},
+    ));
   }
 
   listarDenuncias(): Observable<DenunciaAdministracao[]> {
-    return this.http.get<DenunciaAdministracao[]>(
+    return this.comTempoLimite(this.http.get<DenunciaAdministracao[]>(
       `${urlApi}/admin/denuncias`,
-    );
+    ));
   }
 
   atualizarSituacaoDenuncia(
@@ -79,17 +105,17 @@ export class AdministracaoServico {
   }
 
   obterResumo() {
-    return this.http.get<Record<string, number>>(`${urlApi}/admin/resumo`);
+    return this.comTempoLimite(this.http.get<Record<string, number>>(`${urlApi}/admin/resumo`));
   }
 
   listarLogs() {
-    return this.http.get<{ id: string; acao: string; detalhes: string | null; criadoEm: string; administrador: { nome: string; email: string } | null }[]>(`${urlApi}/admin/logs`);
+    return this.comTempoLimite(this.http.get<{ id: string; acao: string; detalhes: string | null; criadoEm: string; administrador: { nome: string; email: string } | null }[]>(`${urlApi}/admin/logs`));
   }
 
   listarNotificacoes(): Observable<NotificacaoAdministracao[]> {
-    return this.http.get<NotificacaoAdministracao[]>(
+    return this.comTempoLimite(this.http.get<NotificacaoAdministracao[]>(
       `${urlApi}/admin/notificacoes`,
-    );
+    ));
   }
 
   mensagemErro(erro: unknown, padrao: string): string {

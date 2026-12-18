@@ -3,6 +3,12 @@ const migrationAuthTokens = require('./002-auth-tokens');
 const migrationNotificationChannels = require('./003-notification-channels');
 const migrationSolicitacoesCiclo = require('./004-solicitacoes-ciclo');
 const migrationRateLimitBuckets = require('./005-rate-limit-buckets');
+const migrationCommunityModeration = require('./006-community-moderation');
+const migrationEvidenceRetention = require('./007-evidence-retention');
+const migrationUserSettings = require('./008-user-settings');
+const migrationProfileImages = require('./009-profile-images');
+const migrationDemoAccounts = require('./010-demo-accounts');
+const migrationSavedItems = require('./011-saved-items');
 
 const migrations = [
   migrationPerfis,
@@ -10,6 +16,12 @@ const migrations = [
   migrationNotificationChannels,
   migrationSolicitacoesCiclo,
   migrationRateLimitBuckets,
+  migrationCommunityModeration,
+  migrationEvidenceRetention,
+  migrationUserSettings,
+  migrationProfileImages,
+  migrationDemoAccounts,
+  migrationSavedItems,
 ];
 
 function executarMigrations(db) {

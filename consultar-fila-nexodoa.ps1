@@ -1,0 +1,1 @@
+& 'C:\xampp\mysql\bin\mysql.exe' '-uroot' 'nexodoa' '-e' 'SHOW TABLES LIKE ''jobs''; SHOW TABLES LIKE ''failed_jobs''; SELECT COUNT(*) AS jobs_pendentes FROM jobs; SELECT COUNT(*) AS jobs_falhos FROM failed_jobs;'

@@ -1,0 +1,65 @@
+<section class="pagina-mensagens">
+  <header class="cabecalho-pagina">
+    <div>
+      <h1>Mensagens</h1>
+      <p>Conversas vinculadas às solicitações de doação.</p>
+    </div>
+  </header>
+
+  @if (erro()) { <p class="aviso-formulario" role="alert">{{ erro() }}</p> }
+  @if (carregando()) {
+    <p role="status">Carregando conversas…</p>
+  } @else if (conversas().length === 0) {
+    <section class="estado-catalogo-vazio">
+      <h2>Nenhuma conversa ainda</h2>
+      <p>As conversas aparecem aqui quando uma organização solicita uma doação pelo catálogo.</p>
+    </section>
+  } @else {
+    <div class="layout-mensagens">
+      <nav class="lista-conversas" aria-label="Conversas de solicitações">
+        @for (conversa of conversas(); track conversa.id) {
+          <button type="button" [class.ativo]="selecionada()?.id === conversa.id" (click)="abrir(conversa)">
+            <span class="conversa-icone" aria-hidden="true">▰</span>
+            <span class="conversa-resumo">
+              <strong>{{ conversa.doacaoTitulo || 'Solicitação de doação' }}</strong>
+              <small>{{ participante(conversa) }}</small>
+              <small>{{ conversa.atualizadaEm | date:'dd/MM/yyyy HH:mm' }}</small>
+            </span>
+          </button>
+        }
+      </nav>
+
+      @if (selecionada(); as conversa) {
+        <section class="painel-conversa" [attr.aria-label]="'Conversa: ' + (conversa.doacaoTitulo || 'solicitação')">
+          <header>
+            <div>
+              <h2>{{ conversa.doacaoTitulo || 'Solicitação de doação' }}</h2>
+              <p>{{ participante(conversa) }} · {{ conversa.situacao }}</p>
+            </div>
+          </header>
+          <div class="historico-conversa" aria-live="polite">
+            @if (carregandoMensagens()) {
+              <p role="status">Carregando mensagens…</p>
+            } @else if (mensagens().length === 0) {
+              <p class="conversa-vazia">Ainda não há mensagens nesta conversa.</p>
+            } @else {
+              @for (mensagem of mensagens(); track mensagem.id) {
+                <article class="mensagem-conversa">
+                  <div><strong>{{ mensagem.autor }}</strong><time>{{ mensagem.criadaEm | date:'dd/MM/yyyy HH:mm' }}</time></div>
+                  <p>{{ mensagem.mensagem }}</p>
+                </article>
+              }
+            }
+          </div>
+          <form class="formulario-mensagem" (submit)="enviar($event)">
+            <label class="leitor-tela" [for]="'texto-mensagem-' + conversa.id">Escrever mensagem</label>
+            <textarea [id]="'texto-mensagem-' + conversa.id" maxlength="1000" rows="2" [value]="textoMensagem()" (input)="textoMensagem.set($any($event.target).value)"></textarea>
+            <button class="botao botao-destaque" type="submit" [disabled]="enviando() || !textoMensagem().trim()">
+              {{ enviando() ? 'Enviando…' : 'Enviar' }}
+            </button>
+          </form>
+        </section>
+      }
+    </div>
+  }
+</section>

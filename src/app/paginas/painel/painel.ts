@@ -5,7 +5,6 @@ import { firstValueFrom } from 'rxjs';
 import {
   CategoriaCatalogo,
   DadosEmpresa,
-  PreferenciasNotificacao,
   DoacaoCatalogo,
 } from '../../modelos/catalogo';
 import { AutenticacaoServico } from '../../servicos/autenticacao.servico';
@@ -60,17 +59,6 @@ export class Painel implements OnInit {
   protected mensagemEmpresa = '';
   protected erro = '';
   protected mensagemInteresses = '';
-  protected preferencias: PreferenciasNotificacao = {
-    ativo: true,
-    emailAtivo: true,
-    internaAtiva: true,
-    whatsappAtivo: false,
-    whatsappConsentimento: false,
-    whatsappNumero: '',
-  };
-  protected salvandoPreferencias = false;
-  protected mensagemPreferencias = '';
-
   async ngOnInit(): Promise<void> {
     try {
       const [minhas, disponiveis] = await Promise.all([
@@ -82,16 +70,14 @@ export class Painel implements OnInit {
 
       const perfil = this.autenticacao.usuario()?.perfil;
       if (perfil === 'ORGANIZACAO_RECEPTORA') {
-        const [categorias, interesses, empresa, preferencias] = await Promise.all([
+        const [categorias, interesses, empresa] = await Promise.all([
           firstValueFrom(this.catalogo.listarCategorias()),
           firstValueFrom(this.catalogo.listarMeusInteresses()),
           firstValueFrom(this.catalogo.obterMinhaEmpresa()),
-          firstValueFrom(this.catalogo.obterPreferenciasNotificacao()),
         ]);
         this.categorias = categorias;
         this.interessesIds = new Set(interesses.map(({ id }) => id));
         this.empresa = empresa;
-        this.preferencias = preferencias;
         this.formularioEmpresa.setValue({
           razaoSocial: empresa.razaoSocial,
           cnpj: empresa.cnpj,
@@ -153,24 +139,6 @@ export class Painel implements OnInit {
       );
     } finally {
       this.salvandoInteresses = false;
-    }
-  }
-
-  async salvarPreferencias(): Promise<void> {
-    if (this.preferencias.whatsappAtivo && (!this.preferencias.whatsappConsentimento || !this.preferencias.whatsappNumero.trim())) {
-      this.mensagemPreferencias = 'Para ativar WhatsApp, informe o número autorizado e registre o consentimento.';
-      return;
-    }
-
-    this.salvandoPreferencias = true;
-    this.mensagemPreferencias = '';
-    try {
-      this.preferencias = await firstValueFrom(this.catalogo.atualizarPreferenciasNotificacao(this.preferencias));
-      this.mensagemPreferencias = 'Preferências de notificações atualizadas.';
-    } catch (erro) {
-      this.erro = this.catalogo.mensagemErro(erro, 'Não foi possível salvar as preferências.');
-    } finally {
-      this.salvandoPreferencias = false;
     }
   }
 

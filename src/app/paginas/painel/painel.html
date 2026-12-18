@@ -80,34 +80,12 @@
         </section>
         <section class="cartao-painel painel-preferencias">
           <header class="cabecalho-cartao">
-            <h2>Preferências de notificações</h2>
+            <h2>Configurações de notificações</h2>
           </header>
-          <label>
-            <input type="checkbox" [checked]="preferencias.emailAtivo" (change)="preferencias.emailAtivo = !preferencias.emailAtivo" />
-            Receber por e-mail
-          </label>
-          <label>
-            <input type="checkbox" [checked]="preferencias.internaAtiva" (change)="preferencias.internaAtiva = !preferencias.internaAtiva" />
-            Receber notificações internas
-          </label>
-          <label>
-            <input type="checkbox" [checked]="preferencias.whatsappAtivo" (change)="preferencias.whatsappAtivo = !preferencias.whatsappAtivo" />
-            Receber por WhatsApp
-          </label>
-          @if (preferencias.whatsappAtivo) {
-            <label class="campo">
-              <span>Número WhatsApp (somente dígitos)</span>
-              <input type="tel" inputmode="tel" [value]="preferencias.whatsappNumero" (input)="preferencias.whatsappNumero = $any($event.target).value" />
-            </label>
-            <label>
-              <input type="checkbox" [checked]="preferencias.whatsappConsentimento" (change)="preferencias.whatsappConsentimento = !preferencias.whatsappConsentimento" />
-              Confirmo o consentimento para receber mensagens
-            </label>
-          }
-          <button class="botao botao-contorno" type="button" [disabled]="salvandoPreferencias" (click)="salvarPreferencias()">
-            {{ salvandoPreferencias ? 'Salvando…' : 'Salvar preferências' }}
-          </button>
-          @if (mensagemPreferencias) { <p role="status">{{ mensagemPreferencias }}</p> }
+          <p>Personalize canais e categorias na central de configurações.</p>
+          <a class="botao botao-contorno" routerLink="/configuracoes" [queryParams]="{ categoria: 'notificacoes' }">
+            Abrir configurações de notificações
+          </a>
         </section>
         @if (empresa) {
           <section class="cartao-painel">
@@ -148,7 +126,7 @@
           <header class="cabecalho-cartao">
             <h2>Como receber doações</h2>
           </header>
-          <p>Pessoas físicas podem publicar doações, mas o recebimento é destinado a empresas.</p>
+
         </section>
       }
     </div>

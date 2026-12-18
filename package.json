@@ -3,9 +3,15 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "dev": "ng serve --proxy-config proxy.conf.json --host 127.0.0.1 --port 4200",
+    "dev": "ng serve --proxy-config proxy.laravel.conf.json --host 127.0.0.1 --port 4200",
+    "dev:laravel": "ng serve --proxy-config proxy.laravel.conf.json --host 127.0.0.1 --port 4200",
+    "dev:express": "ng serve --proxy-config proxy.conf.json --host 127.0.0.1 --port 4200",
     "api": "node server.js",
     "start": "concurrently \"npm run api\" \"npm run dev\"",
+    "start:demo": "concurrently \"npm run api\" \"ng serve --proxy-config proxy.demo.conf.json --host 127.0.0.1 --port 4300\"",
+    "demo": "node server/demo-start.js",
+    "demo:reset": "node server/reset-demo.js",
+    "test:security": "node --test test-security.test.js",
     "build": "ng build",
     "watch": "ng build --watch --configuration development"
   },

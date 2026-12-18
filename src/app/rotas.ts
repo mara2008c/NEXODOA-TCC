@@ -1,78 +1,59 @@
 import { Routes } from '@angular/router';
-import { LayoutAdministrativo } from './componentes/layout-administrativo/layout-administrativo';
 import { LayoutPublico } from './componentes/layout-publico/layout-publico';
-import { Cadastro } from './paginas/cadastro/cadastro';
-import { Doacoes } from './paginas/doacoes/doacoes';
-import { Entrar } from './paginas/entrar/entrar';
-import { Configuracoes } from './paginas/configuracoes/configuracoes';
-import { EditarPerfil } from './paginas/editar-perfil/editar-perfil';
-import { MinhasDoacoes } from './paginas/minhas-doacoes/minhas-doacoes';
-import { NaoEncontrada } from './paginas/nao-encontrada/nao-encontrada';
-import { Notificacoes } from './paginas/notificacoes/notificacoes';
-import { Publicar } from './paginas/publicar/publicar';
-import { RecuperarAcesso } from './paginas/recuperar-acesso/recuperar-acesso';
-import { CategoriasAdministrativo } from './paginas/administracao/categorias/categorias';
-import { ConfiguracoesAdministrativo } from './paginas/administracao/configuracoes/configuracoes';
-import { DenunciasAdministrativo } from './paginas/administracao/denuncias/denuncias';
-import { DoacoesAdministracao } from './paginas/administracao/doacoes-administracao/doacoes-administracao';
-import { EmpresasAdministrativo } from './paginas/administracao/empresas/empresas';
-import { NotificacoesAdministracao } from './paginas/administracao/notificacoes-administracao/notificacoes-administracao';
-import { PerfilAdministrativo } from './paginas/administracao/perfil/perfil';
-import { PessoasAdministrativo } from './paginas/administracao/pessoas/pessoas';
-import { PainelAdministrativo } from './paginas/administracao/painel/painel';
 import { autenticadoGuarda } from './guardas/autenticado.guarda';
 import { perfilGuarda } from './guardas/perfil.guarda';
-import { RedefinirSenha } from './paginas/redefinir-senha/redefinir-senha';
-import { VerificarEmail } from './paginas/verificar-email/verificar-email';
-import { ReenviarVerificacao } from './paginas/reenviar-verificacao/reenviar-verificacao';
 
 export const rotas: Routes = [
   {
     path: 'administracao',
-    component: LayoutAdministrativo,
+    component: LayoutPublico,
     canActivate: [perfilGuarda],
     data: { perfis: ['ADMIN'] },
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'painel' },
       {
         path: 'painel',
-        component: PainelAdministrativo,
+        loadComponent: () => import('./paginas/administracao/painel/painel').then((pagina) => pagina.PainelAdministrativo),
         title: 'Visão geral administrativa | NexoDoa',
       },
-      { path: 'empresas', component: EmpresasAdministrativo, title: 'Empresas | NexoDoa' },
       {
-        path: 'pessoas',
-        component: PessoasAdministrativo,
-        title: 'Pessoas físicas | NexoDoa',
+        path: 'empresas',
+        loadComponent: () => import('./paginas/administracao/empresas/empresas').then((pagina) => pagina.EmpresasAdministrativo),
+        title: 'Empresas | NexoDoa',
       },
       {
         path: 'doacoes',
-        component: DoacoesAdministracao,
+        loadComponent: () => import('./paginas/administracao/doacoes-administracao/doacoes-administracao').then((pagina) => pagina.DoacoesAdministracao),
         title: 'Doações | Administração | NexoDoa',
       },
       {
         path: 'categorias',
-        component: CategoriasAdministrativo,
+        loadComponent: () => import('./paginas/administracao/categorias/categorias').then((pagina) => pagina.CategoriasAdministrativo),
         title: 'Categorias | NexoDoa',
       },
       {
         path: 'notificacoes',
-        component: NotificacoesAdministracao,
+        loadComponent: () => import('./paginas/administracao/notificacoes-administracao/notificacoes-administracao').then((pagina) => pagina.NotificacoesAdministracao),
         title: 'Notificações | Administração | NexoDoa',
       },
       {
         path: 'denuncias',
-        component: DenunciasAdministrativo,
+        loadComponent: () => import('./paginas/administracao/denuncias/denuncias').then((pagina) => pagina.DenunciasAdministrativo),
         title: 'Denúncias | NexoDoa',
       },
       {
+        path: 'moderacao',
+        loadComponent: () => import('./paginas/administracao/moderacao/moderacao').then((pagina) => pagina.ModeracaoAdministrativo),
+        title: 'Central de Moderação | NexoDoa',
+      },
+      {
         path: 'configuracoes',
-        component: ConfiguracoesAdministrativo,
+        loadComponent: () => import('./paginas/administracao/configuracoes/configuracoes').then((pagina) => pagina.ConfiguracoesAdministrativo),
         title: 'Configurações | NexoDoa',
       },
       {
         path: 'perfil',
-        component: PerfilAdministrativo,
+        loadComponent: () => import('./paginas/administracao/perfil/perfil').then((pagina) => pagina.PerfilAdministrativo),
         title: 'Perfil administrativo | NexoDoa',
       },
     ],
@@ -81,48 +62,78 @@ export const rotas: Routes = [
     path: '',
     component: LayoutPublico,
     children: [
-      { path: '', component: Entrar, title: 'Entrar | NexoDoa' },
-      { path: 'entrar', component: Entrar, title: 'Entrar | NexoDoa' },
-      { path: 'cadastro', component: Cadastro, title: 'Cadastro | NexoDoa' },
+      {
+        path: '',
+        loadComponent: () => import('./paginas/entrar/entrar').then((pagina) => pagina.Entrar),
+        title: 'Entrar | NexoDoa',
+      },
+      {
+        path: 'entrar',
+        loadComponent: () => import('./paginas/entrar/entrar').then((pagina) => pagina.Entrar),
+        title: 'Entrar | NexoDoa',
+      },
+      {
+        path: 'cadastro',
+        loadComponent: () => import('./paginas/cadastro/cadastro').then((pagina) => pagina.Cadastro),
+        title: 'Cadastro | NexoDoa',
+      },
       {
         path: 'recuperar-acesso',
-        component: RecuperarAcesso,
+        loadComponent: () => import('./paginas/recuperar-acesso/recuperar-acesso').then((pagina) => pagina.RecuperarAcesso),
         title: 'Recuperar acesso | NexoDoa',
       },
       {
         path: 'redefinir-senha',
-        component: RedefinirSenha,
+        loadComponent: () => import('./paginas/redefinir-senha/redefinir-senha').then((pagina) => pagina.RedefinirSenha),
         title: 'Redefinir senha | NexoDoa',
       },
       {
         path: 'verificar-email',
-        component: VerificarEmail,
+        loadComponent: () => import('./paginas/verificar-email/verificar-email').then((pagina) => pagina.VerificarEmail),
         title: 'Confirmar e-mail | NexoDoa',
       },
       {
         path: 'reenviar-verificacao',
-        component: ReenviarVerificacao,
+        loadComponent: () => import('./paginas/reenviar-verificacao/reenviar-verificacao').then((pagina) => pagina.ReenviarVerificacao),
         title: 'Reenviar verificação | NexoDoa',
       },
-      { path: 'home', component: Doacoes, title: 'Home | Catálogo | NexoDoa' },
-      { path: 'doacoes', component: Doacoes, title: 'Catálogo | NexoDoa' },
+      {
+        path: 'confirmar-alteracao-email',
+        loadComponent: () => import('./paginas/confirmar-alteracao-email/confirmar-alteracao-email').then((pagina) => pagina.ConfirmarAlteracaoEmail),
+        title: 'Confirmar novo e-mail | NexoDoa',
+      },
+      {
+        path: 'recorrer-penalidade',
+        loadComponent: () => import('./paginas/recorrer-penalidade/recorrer-penalidade').then((pagina) => pagina.RecorrerPenalidade),
+        title: 'Contestar penalidade | NexoDoa',
+      },
+      {
+        path: 'home',
+        loadComponent: () => import('./paginas/doacoes/doacoes').then((pagina) => pagina.Doacoes),
+        title: 'Home | Catálogo | NexoDoa',
+      },
+      {
+        path: 'doacoes',
+        loadComponent: () => import('./paginas/doacoes/doacoes').then((pagina) => pagina.Doacoes),
+        title: 'Catálogo | NexoDoa',
+      },
       {
         path: 'publicar',
-        component: Publicar,
+        loadComponent: () => import('./paginas/publicar/publicar').then((pagina) => pagina.Publicar),
         canActivate: [perfilGuarda],
         data: { perfis: ['EMPRESA_DOADORA'] },
         title: 'Publicar doação | NexoDoa',
       },
       {
         path: 'minhas-doacoes',
-        component: MinhasDoacoes,
+        loadComponent: () => import('./paginas/minhas-doacoes/minhas-doacoes').then((pagina) => pagina.MinhasDoacoes),
         canActivate: [perfilGuarda],
-        data: { perfis: ['EMPRESA_DOADORA'] },
+        data: { perfis: ['EMPRESA_DOADORA', 'ORGANIZACAO_RECEPTORA'] },
         title: 'Minhas doações | NexoDoa',
       },
       {
         path: 'notificacoes',
-        component: Notificacoes,
+        loadComponent: () => import('./paginas/notificacoes/notificacoes').then((pagina) => pagina.Notificacoes),
         canActivate: [perfilGuarda],
         data: {
           perfis: ['EMPRESA_DOADORA', 'ORGANIZACAO_RECEPTORA'],
@@ -130,19 +141,47 @@ export const rotas: Routes = [
         title: 'Notificações | NexoDoa',
       },
       {
+        path: 'mensagens',
+        loadComponent: () => import('./paginas/mensagens/mensagens').then((pagina) => pagina.Mensagens),
+        canActivate: [perfilGuarda],
+        data: { perfis: ['EMPRESA_DOADORA', 'ORGANIZACAO_RECEPTORA', 'ADMIN'] },
+        title: 'Mensagens | NexoDoa',
+      },
+      {
+        path: 'salvos',
+        loadComponent: () => import('./paginas/salvos/salvos').then((pagina) => pagina.Salvos),
+        canActivate: [autenticadoGuarda],
+        title: 'Salvos | NexoDoa',
+      },
+      {
+        path: 'configuracoes/notificacoes',
+        loadComponent: () =>
+          import('./paginas/configuracoes-notificacoes/configuracoes-notificacoes').then(
+            (pagina) => pagina.ConfiguracoesNotificacoes,
+          ),
+        canActivate: [autenticadoGuarda],
+        title: 'Configurações de notificações | NexoDoa',
+      },
+      {
         path: 'configuracoes',
-        component: Configuracoes,
+        loadComponent: () =>
+          import('./paginas/configuracoes/configuracoes').then(
+            (pagina) => pagina.Configuracoes,
+          ),
         canActivate: [autenticadoGuarda],
         title: 'Configurações | NexoDoa',
       },
       {
         path: 'editar-perfil',
-        component: EditarPerfil,
-        canActivate: [autenticadoGuarda],
-        title: 'Editar perfil | NexoDoa',
+        redirectTo: 'configuracoes',
+        pathMatch: 'full',
       },
       { path: 'painel', redirectTo: 'configuracoes', pathMatch: 'full' },
-      { path: '**', component: NaoEncontrada, title: 'Página não encontrada | NexoDoa' },
+      {
+        path: '**',
+        loadComponent: () => import('./paginas/nao-encontrada/nao-encontrada').then((pagina) => pagina.NaoEncontrada),
+        title: 'Página não encontrada | NexoDoa',
+      },
     ],
   },
 ];

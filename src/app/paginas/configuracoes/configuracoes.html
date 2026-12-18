@@ -1,49 +1,382 @@
-<section class="pagina-configuracoes">
-  <header class="cabecalho-pagina">
+<section class="pagina-configuracoes central-configuracoes">
+  <header class="cabecalho-pagina cabecalho-configuracoes">
     <div>
+      <p class="etiqueta-formulario">Central da conta</p>
       <h1>Configurações</h1>
-      <p>Gerencie sua conta e personalize sua experiência.</p>
+      <p>Gerencie sua conta, segurança e preferências em um só lugar.</p>
     </div>
+    @if (salvandoPreferencias()) {
+      <span class="estado-salvamento" role="status">Salvando preferências…</span>
+    } @else if (mensagemPreferencias()) {
+      <span class="estado-salvamento" role="status">{{ mensagemPreferencias() }}</span>
+    }
   </header>
 
-  <div class="layout-configuracoes">
-    <nav class="menu-configuracoes" aria-label="Opções de configuração">
-      <a routerLink="/editar-perfil" routerLinkActive="ativo">
-        <span aria-hidden="true">✎</span>
-        Editar perfil
-      </a>
-      <a routerLink="/notificacoes" routerLinkActive="ativo">
-        <span aria-hidden="true">✉</span>
-        Notificações
-      </a>
-      <a routerLink="/minhas-doacoes" routerLinkActive="ativo">
-        <span aria-hidden="true">▰</span>
-        Minhas doações
-      </a>
-      <a routerLink="/home" routerLinkActive="ativo">
-        <span aria-hidden="true">⌂</span>
-        Catálogo
-      </a>
-    </nav>
+  @if (erro()) { <p class="aviso-formulario" role="alert">{{ erro() }}</p> }
+  @if (carregando()) {
+    <p role="status">Carregando configurações…</p>
+  } @else {
+    <div class="layout-configuracoes-central">
+      <nav class="menu-configuracoes menu-configuracoes-desktop" aria-label="Categorias de configurações">
+        @for (categoria of categorias; track categoria.id) {
+          <button
+            type="button"
+            [class.ativo]="categoriaSelecionada() === categoria.id"
+            [attr.aria-current]="categoriaSelecionada() === categoria.id ? 'page' : null"
+            (click)="selecionarCategoria(categoria.id)"
+          >
+            <span aria-hidden="true">{{ categoria.icone }}</span>
+            {{ categoria.rotulo }}
+          </button>
+        }
+      </nav>
 
-    <div class="conteudo-configuracoes">
-      <section class="cartao-configuracao">
-        <h2>Conta</h2>
-        <p>Atualize seus dados pessoais, avatar e informações gerais.</p>
-        <a class="botao botao-destaque" routerLink="/editar-perfil">Editar perfil</a>
-      </section>
+      <label class="menu-configuracoes-mobile">
+        <span>Categoria</span>
+        <select [value]="categoriaSelecionada()" (change)="selecionarCategoriaMobile($event)">
+          @for (categoria of categorias; track categoria.id) {
+            <option [value]="categoria.id">{{ categoria.rotulo }}</option>
+          }
+        </select>
+      </label>
 
-      <section class="cartao-configuracao">
-        <h2>Notificações</h2>
-        <p>Consulte o histórico de avisos enviados por e-mail.</p>
-        <a class="botao botao-contorno" routerLink="/notificacoes">Ver notificações</a>
-      </section>
+      <main class="conteudo-configuracoes-central">
+        @switch (categoriaSelecionada()) {
+          @case ('conta') {
+            <header class="titulo-categoria-configuracao">
+              <span class="icone-categoria-configuracao" aria-hidden="true">♙</span>
+              <div><h2>Conta</h2><p>Seus dados pessoais, formas de acesso e segurança.</p></div>
+            </header>
 
-      <section class="cartao-configuracao">
-        <h2>Doações</h2>
-        <p>Acesse suas publicações e acompanhe o histórico de doações.</p>
-        <a class="botao botao-contorno" routerLink="/minhas-doacoes">Ver minhas doações</a>
+            <section class="grupo-configuracao">
+              <app-avatar-galeria />
+              <h3>Informações pessoais</h3>
+              <div class="resumo-perfil-configuracao">
+                <strong>{{ autenticacao.usuario()?.nome }}</strong>
+                <p>Perfil: {{ autenticacao.usuario()?.perfil }}</p>
+              </div>
+              <form class="formulario-configuracao" [formGroup]="formularioConta" (ngSubmit)="salvarConta()">
+                <label class="campo">
+                  <span>Nome completo</span>
+                  <input type="text" formControlName="nome" autocomplete="name" />
+                </label>
+                <label class="campo">
+                  <span>Telefone</span>
+                  <input type="tel" formControlName="telefone" autocomplete="tel" />
+                </label>
+                <label class="campo campo-largo">
+                  <span>E-mail cadastrado (identificador da conta)</span>
+                  <input type="email" [value]="autenticacao.usuario()?.email ?? ''" readonly />
+                  <small>O NexoDoa não mantém um nome de usuário separado do e-mail.</small>
+                </label>
+                @if (erroConta()) { <p class="aviso-formulario" role="alert">{{ erroConta() }}</p> }
+                @if (mensagemConta()) { <p class="aviso-formulario" role="status">{{ mensagemConta() }}</p> }
+                <button class="botao botao-destaque" type="submit" [disabled]="salvandoConta()">
+                  {{ salvandoConta() ? 'Salvando…' : 'Salvar informações pessoais' }}
+                </button>
+              </form>
+            </section>
+
+            <section class="grupo-configuracao">
+              <h3>Alterar e-mail</h3>
+              <p>O endereço atual só será substituído depois que você confirmar o link enviado ao novo e-mail.</p>
+              <form class="formulario-configuracao" [formGroup]="formularioEmail" (ngSubmit)="solicitarAlteracaoEmail()">
+                <label class="campo">
+                  <span>Novo e-mail</span>
+                  <input type="email" formControlName="email" autocomplete="email" />
+                </label>
+                <label class="campo">
+                  <span>Confirme sua senha</span>
+                  <input type="password" formControlName="senha" autocomplete="current-password" />
+                </label>
+                @if (erroEmail()) { <p class="aviso-formulario" role="alert">{{ erroEmail() }}</p> }
+                @if (mensagemEmail()) { <p class="aviso-formulario" role="status">{{ mensagemEmail() }}</p> }
+                <button class="botao botao-contorno" type="submit" [disabled]="enviandoEmail()">
+                  {{ enviandoEmail() ? 'Enviando confirmação…' : 'Solicitar alteração de e-mail' }}
+                </button>
+              </form>
+            </section>
+
+            <section class="grupo-configuracao">
+              <h3>Segurança da conta</h3>
+              <div class="status-email-configuracao">
+                <span>E-mail</span>
+                @if (emailVerificado()) {
+                  <strong class="status-positivo">Confirmado</strong>
+                } @else {
+                  <strong class="status-pendente">Pendente</strong>
+                  <button class="botao botao-contorno" type="button" (click)="reenviarVerificacao()">Reenviar confirmação</button>
+                }
+              </div>
+              <form class="formulario-configuracao" [formGroup]="formularioSenha" (ngSubmit)="alterarSenha()">
+                <h4>Alterar senha</h4>
+                <label class="campo">
+                  <span>Senha atual</span>
+                  <input type="password" formControlName="senhaAtual" autocomplete="current-password" />
+                </label>
+                <label class="campo">
+                  <span>Nova senha (mínimo 8 caracteres)</span>
+                  <input type="password" formControlName="novaSenha" autocomplete="new-password" />
+                </label>
+                <label class="campo">
+                  <span>Confirmar nova senha</span>
+                  <input type="password" formControlName="confirmarSenha" autocomplete="new-password" />
+                </label>
+                @if (erroSenha()) { <p class="aviso-formulario" role="alert">{{ erroSenha() }}</p> }
+                @if (mensagemSenha()) { <p class="aviso-formulario" role="status">{{ mensagemSenha() }}</p> }
+                <button class="botao botao-contorno" type="submit" [disabled]="salvandoSenha()">
+                  {{ salvandoSenha() ? 'Atualizando…' : 'Atualizar senha' }}
+                </button>
+              </form>
+            </section>
+
+            <section class="grupo-configuracao">
+              <h3>Sessões ativas</h3>
+              @if (carregandoSessoes()) {
+                <p role="status">Consultando sessões…</p>
+              } @else {
+                <p>{{ sessoes().totalAtivas }} sessão(ões) ativa(s), incluindo a atual.</p>
+                <p>Histórico de acessos detalhado não está disponível nesta versão.</p>
+                @if (erroSessoes()) { <p class="aviso-formulario" role="alert">{{ erroSessoes() }}</p> }
+                @if (mensagemSessoes()) { <p class="aviso-formulario" role="status">{{ mensagemSessoes() }}</p> }
+                <button
+                  class="botao botao-contorno"
+                  type="button"
+                  [disabled]="revogandoSessoes() || sessoes().outrasSessoes === 0"
+                  (click)="revogarOutrasSessoes()"
+                >
+                  {{ revogandoSessoes() ? 'Encerrando…' : 'Encerrar outras sessões (' + sessoes().outrasSessoes + ')' }}
+                </button>
+              }
+            </section>
+
+            <section class="grupo-configuracao zona-perigo-configuracao">
+              <h3>Zona de perigo</h3>
+              <p>A exclusão encerra suas sessões e anonimiza dados pessoais. Conteúdos e evidências que precisem ser preservados podem permanecer sem identificação.</p>
+              <button class="botao botao-perigo" type="button" (click)="abrirConfirmacaoExclusao()">
+                Excluir minha conta
+              </button>
+            </section>
+          }
+
+          @case ('notificacoes') {
+            <header class="titulo-categoria-configuracao">
+              <span class="icone-categoria-configuracao" aria-hidden="true">✉</span>
+              <div><h2>Notificações</h2><p>Personalize canais e categorias. Esta área configura preferências, não mostra histórico de mensagens.</p></div>
+            </header>
+            <section class="grupo-configuracao">
+              <h3>Canais de notificação</h3>
+              <div class="lista-toggles-configuracao">
+                <label class="linha-toggle-configuracao">
+                  <span><strong>E-mail</strong><small>Receba atualizações no endereço confirmado da conta.</small></span>
+                  <input type="checkbox" role="switch" [checked]="preferencias().notificacoes.canais.email" (change)="alterarCanal('email', $event)" />
+                </label>
+                <label class="linha-toggle-configuracao">
+                  <span><strong>Dentro da plataforma</strong><small>Avisos disponíveis na sua conta.</small></span>
+                  <input type="checkbox" role="switch" [checked]="preferencias().notificacoes.canais.plataforma" (change)="alterarCanal('plataforma', $event)" />
+                </label>
+              </div>
+            </section>
+            <section class="grupo-configuracao">
+              <h3>Categorias de notificações</h3>
+              <p>Selecione os canais para cada tipo de aviso. Categorias sem um evento correspondente ainda não geram mensagens.</p>
+              <div class="tabela-preferencias-configuracao">
+                <table>
+                  <thead><tr><th>Categoria</th>@for (canal of canais; track canal.chave) { <th>{{ canal.rotulo }}</th> }</tr></thead>
+                  <tbody>
+                    @for (item of categoriasNotificacao; track item.chave) {
+                      <tr>
+                        <th scope="row">{{ item.rotulo }}</th>
+                        @for (canal of canais; track canal.chave) {
+                          <td>
+                            <input
+                              type="checkbox"
+                              [attr.aria-label]="item.rotulo + ' por ' + canal.rotulo"
+                              [checked]="preferencias().notificacoes.categorias[item.chave][canal.chave]"
+                              [disabled]="!preferencias().notificacoes.canais[canal.chave]"
+                              (change)="alterarCategoriaNotificacao(item.chave, canal.chave, $event)"
+                            />
+                          </td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          }
+
+          @case ('privacidade') {
+            <header class="titulo-categoria-configuracao">
+              <span class="icone-categoria-configuracao" aria-hidden="true">◇</span>
+              <div><h2>Privacidade e segurança</h2><p>Controles vinculados às permissões e recursos realmente disponíveis na sua conta.</p></div>
+            </header>
+            <section class="grupo-configuracao">
+              <h3>Visibilidade do perfil</h3>
+              <p>O NexoDoa não oferece uma página pública de perfil. Seu e-mail, senha e telefone não são listados publicamente.</p>
+              @if (autenticacao.usuario()?.perfil === 'EMPRESA_DOADORA') {
+                <label class="linha-toggle-configuracao">
+                  <span><strong>Compartilhar telefone de contato</strong><small>Permite que organizações receptoras autenticadas iniciem contato pelo telefone associado às suas publicações.</small></span>
+                  <input type="checkbox" role="switch" [checked]="preferencias().privacidade.compartilharTelefone" (change)="alterarPrivacidade($event)" />
+                </label>
+              } @else {
+                <p>O compartilhamento de telefone por publicação não se aplica ao perfil atual.</p>
+              }
+            </section>
+            <section class="grupo-configuracao">
+              <h3>Permissões da conta</h3>
+              <dl class="dados-permissao-configuracao">
+                <div><dt>Perfil</dt><dd>{{ autenticacao.usuario()?.perfil }}</dd></div>
+                <div><dt>Permissões administrativas</dt><dd>{{ autenticacao.usuario()?.perfil === 'ADMIN' ? 'Ativas conforme função administrativa' : 'Não atribuídas; apenas administradores podem alterá-las' }}</dd></div>
+              </dl>
+              <p>Não é possível conceder privilégios nem alterar a função da conta por esta página.</p>
+            </section>
+            <section class="grupo-configuracao">
+              <h3>Sessões e autenticação</h3>
+              <p>A senha é armazenada como hash e alterações exigem a senha atual. As sessões usam cookies HTTP-only.</p>
+              <p>Há {{ sessoes().outrasSessoes }} outra(s) sessão(ões) ativa(s).</p>
+              <button class="botao botao-contorno" type="button" (click)="revogarOutrasSessoes()" [disabled]="revogandoSessoes() || sessoes().outrasSessoes === 0">
+                Encerrar outras sessões
+              </button>
+              @if (erroSessoes()) { <p class="aviso-formulario" role="alert">{{ erroSessoes() }}</p> }
+              @if (mensagemSessoes()) { <p class="aviso-formulario" role="status">{{ mensagemSessoes() }}</p> }
+            </section>
+            <section class="grupo-configuracao">
+              <h3>Gerenciamento de dados pessoais</h3>
+              <p>Você pode solicitar a exclusão na categoria Conta. Conteúdos e registros de segurança podem ser anonimizados e retidos conforme a política operacional e as obrigações aplicáveis.</p>
+              <button class="botao botao-contorno" type="button" (click)="selecionarCategoria('conta')">Ir para exclusão da conta</button>
+            </section>
+          }
+
+          @case ('acessibilidade') {
+            <header class="titulo-categoria-configuracao">
+              <span class="icone-categoria-configuracao" aria-hidden="true">◉</span>
+              <div><h2>Acessibilidade</h2><p>As alterações são aplicadas imediatamente e salvas na sua conta.</p></div>
+            </header>
+            <section class="grupo-configuracao">
+              <h3>Leitura e contraste</h3>
+              <label class="campo">
+                <span>Tamanho da fonte</span>
+                <select [value]="preferencias().acessibilidade.tamanhoFonte" (change)="alterarTamanhoFonte($event)">
+                  <option value="menor">Menor</option>
+                  <option value="padrao">Padrão</option>
+                  <option value="maior">Maior</option>
+                </select>
+              </label>
+              <div class="lista-toggles-configuracao">
+                <label class="linha-toggle-configuracao">
+                  <span><strong>Alto contraste</strong><small>Reforça texto, bordas e foco dos controles.</small></span>
+                  <input type="checkbox" role="switch" [checked]="preferencias().acessibilidade.altoContraste" (change)="alterarAcessibilidade('altoContraste', $event)" />
+                </label>
+                <label class="linha-toggle-configuracao">
+                  <span><strong>Reduzir animações</strong><small>Reduz transições e movimentos da interface.</small></span>
+                  <input type="checkbox" role="switch" [checked]="preferencias().acessibilidade.reduzirAnimacoes" (change)="alterarAcessibilidade('reduzirAnimacoes', $event)" />
+                </label>
+                <label class="linha-toggle-configuracao">
+                  <span><strong>Fonte de alta legibilidade</strong><small>Usa uma família de fontes do sistema com desenho simples.</small></span>
+                  <input type="checkbox" role="switch" [checked]="preferencias().acessibilidade.legibilidade" (change)="alterarAcessibilidade('legibilidade', $event)" />
+                </label>
+              </div>
+            </section>
+          }
+
+          @case ('aparencia') {
+            <header class="titulo-categoria-configuracao">
+              <span class="icone-categoria-configuracao" aria-hidden="true">◐</span>
+              <div><h2>Aparência</h2><p>Escolha como a interface do NexoDoa deve ser exibida.</p></div>
+            </header>
+            <section class="grupo-configuracao">
+              <h3>Tema</h3>
+              <label class="campo">
+                <span>Preferência de tema</span>
+                <select [value]="preferencias().aparencia.tema" (change)="alterarTema($event)">
+                  <option value="escuro">Escuro</option>
+                  <option value="claro">Claro</option>
+                  <option value="sistema">Automático (preferência do dispositivo)</option>
+                </select>
+              </label>
+              <p>O verde de identidade do NexoDoa é mantido em todos os temas. A escolha também é salva na sua conta.</p>
+            </section>
+          }
+
+          @case ('ajuda') {
+            <header class="titulo-categoria-configuracao">
+              <span class="icone-categoria-configuracao" aria-hidden="true">?</span>
+              <div><h2>Ajuda e suporte</h2><p>Encontre orientações e encaminhe um problema à equipe.</p></div>
+            </header>
+            <section class="grupo-configuracao">
+              <h3>Perguntas frequentes</h3>
+              <details><summary>Como confirmar meu e-mail?</summary><p>Use o link recebido por e-mail. Se não o encontrar, reenvie a confirmação na seção Conta.</p></details>
+              <details><summary>Como alterar meus dados?</summary><p>Edite nome e telefone na categoria Conta. O novo e-mail só é aplicado depois de confirmado pelo link enviado ao endereço novo.</p></details>
+              <details><summary>Como gerenciar notificações?</summary><p>Configure canais e categorias na categoria Notificações. Use os canais por e-mail e pela própria plataforma.</p></details>
+              <details><summary>Como excluir minha conta?</summary><p>Abra Conta, selecione Excluir minha conta e confirme sua identidade com a senha.</p></details>
+            </section>
+            <section class="grupo-configuracao">
+              <h3>Reportar um problema</h3>
+              @if (suporteDisponivel()) {
+                <form class="formulario-configuracao" [formGroup]="formularioSuporte" (ngSubmit)="reportarProblema()">
+                  <label class="campo"><span>Assunto</span><input type="text" formControlName="assunto" maxlength="120" /></label>
+                  <label class="campo"><span>Descrição</span><textarea formControlName="descricao" minlength="20" maxlength="5000" rows="5"></textarea></label>
+                  @if (erroSuporte()) { <p class="aviso-formulario" role="alert">{{ erroSuporte() }}</p> }
+                  @if (mensagemSuporte()) { <p class="aviso-formulario" role="status">{{ mensagemSuporte() }}</p> }
+                  <button class="botao botao-destaque" type="submit" [disabled]="enviandoSuporte()">
+                    {{ enviandoSuporte() ? 'Enviando…' : 'Encaminhar ao suporte' }}
+                  </button>
+                </form>
+              } @else {
+                <p>O canal de suporte ainda não foi configurado pela plataforma. O formulário será habilitado quando houver um endereço de suporte e SMTP disponíveis.</p>
+              }
+            </section>
+            <section class="grupo-configuracao">
+              <h3>Sobre e informações legais</h3>
+              <p>O NexoDoa conecta empresas doadoras e organizações receptoras para facilitar doações.</p>
+              <details><summary>Uso da plataforma</summary><p>As contas devem ser usadas de acordo com os termos aceitos no cadastro e com as diretrizes da comunidade. Denúncias podem ser analisadas por administradores e ações podem ser contestadas.</p></details>
+              <details><summary>Privacidade e dados</summary><p>Dados de conta são vinculados à autenticação. A exclusão anonimiza dados pessoais; evidências de moderação têm retenção operacional limitada ou preservação legal registrada. A política técnica não substitui orientação jurídica.</p></details>
+            </section>
+          }
+
+          @case ('gerais') {
+            <header class="titulo-categoria-configuracao">
+              <span class="icone-categoria-configuracao" aria-hidden="true">⚙</span>
+              <div><h2>Preferências gerais</h2><p>Defina como a central e as opções gerais se comportam.</p></div>
+            </header>
+            <section class="grupo-configuracao">
+              <h3>Idioma e navegação</h3>
+              <label class="campo">
+                <span>Idioma da interface</span>
+                <input type="text" value="Português (Brasil)" readonly />
+                <small>Este é o único idioma disponível no momento.</small>
+              </label>
+              <label class="linha-toggle-configuracao">
+                <span><strong>Lembrar última categoria</strong><small>Ao voltar às configurações, abrir a categoria que você usou por último.</small></span>
+                <input type="checkbox" role="switch" [checked]="preferencias().gerais.lembrarCategoria" (change)="alterarPreferenciaGeral($event)" />
+              </label>
+            </section>
+          }
+        }
+      </main>
+    </div>
+  }
+
+  @if (confirmarExclusao()) {
+    <div class="sobreposicao-modal">
+      <section class="modal-confirmacao" role="dialog" aria-modal="true" aria-labelledby="titulo-exclusao">
+        <h2 id="titulo-exclusao">Confirmar exclusão definitiva</h2>
+        <p>Esta ação é irreversível. Seu acesso será encerrado e os dados pessoais serão anonimizados. Publicações e registros necessários para proteger terceiros ou preservar evidências poderão ser mantidos sem identificação.</p>
+        <form [formGroup]="formularioExclusao" (ngSubmit)="excluirConta()">
+          <label class="campo">
+            <span>Digite sua senha para confirmar</span>
+            <input type="password" autocomplete="current-password" formControlName="senha" required />
+          </label>
+          @if (erroExclusao()) { <p class="aviso-formulario" role="alert">{{ erroExclusao() }}</p> }
+          <div class="acoes-modal">
+            <button class="botao botao-contorno" type="button" [disabled]="excluindoConta()" (click)="cancelarExclusao()">Cancelar</button>
+            <button class="botao botao-perigo" type="submit" [disabled]="excluindoConta()">
+              {{ excluindoConta() ? 'Excluindo…' : 'Confirmar exclusão' }}
+            </button>
+          </div>
+        </form>
       </section>
     </div>
-  </div>
+  }
 </section>

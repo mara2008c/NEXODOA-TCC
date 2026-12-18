@@ -1,4 +1,4 @@
-<section class="pagina-autenticacao">
+<section class="pagina-autenticacao" [class.demo-aberto]="demoAberta() && demoHabilitada()">
   <form
     class="cartao-formulario"
     [formGroup]="formulario"
@@ -8,6 +8,11 @@
     <p class="etiqueta-formulario">Acesso</p>
     <h2>Entrar</h2>
     <p class="descricao-formulario">Informe o e-mail e a senha da sua conta.</p>
+    @if (contaExcluida) {
+      <p class="aviso-formulario" role="status">
+        A conta foi excluída e seus dados pessoais foram anonimizados.
+      </p>
+    }
 
     <label class="campo">
       <span>E-mail</span>
@@ -61,27 +66,77 @@
       {{ enviando() ? 'Entrando...' : 'Entrar' }}
     </button>
     @if (mensagem()) {
-      <p class="aviso-formulario" role="status">{{ mensagem() }}</p>
+      <p class="aviso-formulario" role="alert">{{ mensagem() }}</p>
+    }
+    @if (mostrarRecurso()) {
+      <div class="caixa-secundaria">
+        <p>Você pode solicitar uma revisão independente da penalidade.</p>
+        <a class="botao botao-contorno botao-largo" routerLink="/recorrer-penalidade">
+          Contestar decisão
+        </a>
+      </div>
     }
     <a class="link-centralizado" routerLink="/recuperar-acesso">Esqueci minha senha</a>
-    <a class="link-centralizado" routerLink="/reenviar-verificacao">Reenviar confirmação de e-mail</a>
-
-    <div class="acesso-demonstrativo">
-      <p>Acesso rápido para apresentação</p>
-      <div>
-        <button type="button" [disabled]="enviando()" (click)="entrarComo('usuario')">
-          Entrar como usuário
-        </button>
-        <button type="button" [disabled]="enviando()" (click)="entrarComo('administrador')">
-          Entrar como administrador
-        </button>
-      </div>
-    </div>
 
     <div class="caixa-secundaria">
       <span>Ainda não tem conta?</span>
       <a class="botao botao-claro botao-largo" routerLink="/cadastro">Criar conta</a>
     </div>
 
+    @if (demoHabilitada()) {
+      <button
+        class="botao-acesso-demo"
+        type="button"
+        [attr.aria-expanded]="demoAberta()"
+        (click)="alternarDemo()"
+      >
+        Acesso para demonstração (TCC)
+        <span aria-hidden="true">{{ demoAberta() ? '−' : '+' }}</span>
+      </button>
+    }
+
   </form>
+
+  @if (demoAberta() && demoHabilitada()) {
+    <section class="painel-acesso-demo" aria-labelledby="titulo-acesso-demo">
+      <p class="etiqueta-formulario">AMBIENTE ISOLADO</p>
+      <h2 id="titulo-acesso-demo">Explore o NexoDoa</h2>
+      <p class="descricao-formulario">Escolha um perfil para conhecer as funcionalidades da plataforma.</p>
+      <div class="grade-perfis-demo">
+        <article class="cartao-perfil-demo">
+          <span class="icone-perfil-demo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7 13h3l1-2 2 4 1-2h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>ONG</h3>
+          <p>Acesse a experiência de uma organização.</p>
+          <button class="botao botao-destaque" type="button" [disabled]="acessandoDemo() !== null" (click)="acessarDemonstracao('ONG')">
+            {{ acessandoDemo() === 'ONG' ? 'Acessando...' : 'Acessar demonstração' }}
+          </button>
+        </article>
+        <article class="cartao-perfil-demo">
+          <span class="icone-perfil-demo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 10h18l-2-6H5l-2 6Zm1 0v10h16V10M8 20v-6h8v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          </span>
+          <h3>Empresa</h3>
+          <p>Conheça os recursos para empresas.</p>
+          <button class="botao botao-destaque" type="button" [disabled]="acessandoDemo() !== null" (click)="acessarDemonstracao('EMPRESA')">
+            {{ acessandoDemo() === 'EMPRESA' ? 'Acessando...' : 'Acessar demonstração' }}
+          </button>
+        </article>
+        <article class="cartao-perfil-demo cartao-perfil-admin-demo">
+          <span class="icone-perfil-demo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5-3.3 8-8 10-4.7-2-8-5-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>Administrador</h3>
+          <p>Explore o painel de gerenciamento.</p>
+          <button class="botao botao-destaque" type="button" [disabled]="acessandoDemo() !== null" (click)="acessarDemonstracao('ADMIN')">
+            {{ acessandoDemo() === 'ADMIN' ? 'Acessando...' : 'Acessar demonstração' }}
+          </button>
+        </article>
+      </div>
+      @if (erroDemo()) {
+        <p class="aviso-formulario" role="alert">{{ erroDemo() }}</p>
+      }
+    </section>
+  }
 </section>

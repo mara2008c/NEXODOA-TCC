@@ -9,6 +9,7 @@
 
   @if (erro) {
     <p role="alert">{{ erro }}</p>
+    <button class="botao botao-contorno" type="button" (click)="carregar()">Tentar novamente</button>
   }
   @if (mostrandoFormulario) {
     <form class="cartao-formulario" [formGroup]="formularioCategoria" (ngSubmit)="salvar()">

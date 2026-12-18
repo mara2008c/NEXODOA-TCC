@@ -54,6 +54,8 @@ export class Notificacoes implements OnInit {
       this.internas = this.internas.map((item) => item.id === aviso.id ? { ...item, lida: true } : item);
     } catch (erro) {
       this.erro = this.catalogo.mensagemErro(erro, 'Não foi possível marcar como lida.');
+    } finally {
+      this.alteracoes.detectChanges();
     }
   }
 
@@ -63,6 +65,8 @@ export class Notificacoes implements OnInit {
       this.internas = this.internas.map((aviso) => ({ ...aviso, lida: true }));
     } catch (erro) {
       this.erro = this.catalogo.mensagemErro(erro, 'Não foi possível atualizar as notificações.');
+    } finally {
+      this.alteracoes.detectChanges();
     }
   }
 

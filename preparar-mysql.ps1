@@ -1,0 +1,1 @@
+& 'C:\xampp\mysql\bin\mysql.exe' '-uroot' '-e' 'SELECT VERSION() AS versao, DATABASE() AS banco; CREATE DATABASE IF NOT EXISTS nexodoa CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; SHOW DATABASES LIKE "nexodoa";'

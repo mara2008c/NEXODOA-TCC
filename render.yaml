@@ -1,0 +1,80 @@
+services:
+  - type: web
+    name: nexodoa-prod
+    runtime: node
+    region: ohio
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: node server.js
+    healthCheckPath: /
+    disk:
+      name: nexodoa-production-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /var/data/nexodoa.db
+      - key: UPLOADS_PATH
+        value: /var/data/uploads
+      - key: MODERATION_EVIDENCE_PATH
+        value: /var/data/moderation-evidence
+      - key: APP_URL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+
+  - type: web
+    name: nexodoa-demo
+    runtime: node
+    region: ohio
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: node server.js
+    healthCheckPath: /
+    disk:
+      name: nexodoa-demonstration-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_ACCESS_ENABLED
+        value: "true"
+      - key: DATABASE_PATH
+        value: /var/data/nexodoa-primary-unused.db
+      - key: DEMO_DATABASE_PATH
+        value: /var/data/nexodoa-demo.db
+      - key: UPLOADS_PATH
+        value: /var/data/demo-uploads
+      - key: MODERATION_EVIDENCE_PATH
+        value: /var/data/demo-moderation-evidence
+      - key: APP_URL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false

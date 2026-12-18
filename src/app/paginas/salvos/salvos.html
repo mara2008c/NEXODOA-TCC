@@ -1,0 +1,49 @@
+<section class="pagina-catalogo pagina-salvos">
+  <header class="cabecalho-pagina">
+    <div>
+      <h1>Salvos</h1>
+      <p>Doações guardadas para consultar depois.</p>
+    </div>
+  </header>
+
+  @if (carregando) {
+    <p role="status">Carregando itens salvos…</p>
+  } @else if (erro) {
+    <section class="estado-catalogo-vazio" role="alert">
+      <h2>Não foi possível carregar os salvos</h2>
+      <p>{{ erro }}</p>
+      <button class="botao botao-contorno" type="button" (click)="carregar()">Tentar novamente</button>
+    </section>
+  } @else if (itens.length === 0) {
+    <section class="estado-catalogo-vazio">
+      <h2>Nenhuma doação salva</h2>
+      <p>Use o marcador em uma doação do catálogo para guardá-la aqui.</p>
+      <a class="botao botao-destaque" routerLink="/home">Explorar catálogo</a>
+    </section>
+  } @else {
+    <div class="grade-doacoes">
+      @for (item of itens; track item.id) {
+        <article class="cartao-doacao">
+          @if (item.imagens.length > 0) {
+            <img class="imagem-demonstrativa" [src]="catalogo.urlImagem(item.imagens[0].url)" [alt]="'Imagem de ' + item.titulo" loading="lazy" />
+          } @else {
+            <div class="imagem-demonstrativa imagem-tom-1" aria-hidden="true"><span>▰</span></div>
+          }
+          <div class="conteudo-doacao">
+            <div class="etiquetas-doacao">
+              <span class="etiqueta-categoria">{{ item.categoria.nome }}</span>
+              <span class="etiqueta-situacao">{{ item.situacao }}</span>
+            </div>
+            <h2>{{ item.titulo }}</h2>
+            <p class="linha-dado">{{ item.doadora }}</p>
+            <p class="linha-dado">{{ item.quantidade }} · {{ item.cidade }}/{{ item.estado }}</p>
+            <p>{{ item.descricao }}</p>
+            <button class="botao botao-contorno" type="button" [disabled]="removendoId === item.id" (click)="remover(item.id)">
+              {{ removendoId === item.id ? 'Removendo…' : 'Remover dos salvos' }}
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

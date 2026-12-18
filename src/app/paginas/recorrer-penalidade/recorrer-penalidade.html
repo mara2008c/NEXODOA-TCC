@@ -1,0 +1,60 @@
+<section class="pagina-autenticacao pagina-recurso">
+  <div class="cartao-formulario">
+    <p class="etiqueta-formulario">Revisão independente</p>
+    <h1>Contestar uma penalidade</h1>
+    <p class="descricao-formulario">
+      Confirme sua identidade com as credenciais da conta suspensa ou banida e explique
+      por que a decisão deve ser revista. O recurso será analisado por outro administrador.
+    </p>
+    <form (submit)="enviar($event)">
+      <label class="campo">
+        <span>E-mail da conta</span>
+        <input [(ngModel)]="email" name="email" type="email" autocomplete="username" required />
+      </label>
+      <label class="campo">
+        <span>Senha da conta</span>
+        <input [(ngModel)]="senha" name="senha" type="password" autocomplete="current-password" required />
+      </label>
+      <label class="campo">
+        <span>Informações adicionais</span>
+        <textarea [(ngModel)]="informacao" name="informacao" minlength="20" maxlength="4000" rows="5" required></textarea>
+      </label>
+      <button class="botao botao-destaque botao-largo" type="submit" [disabled]="carregando">
+        {{ carregando ? 'Enviando…' : 'Enviar contestação' }}
+      </button>
+    </form>
+    @if (mensagem) { <p role="status">{{ mensagem }}</p> }
+    @if (erro) { <p role="alert">{{ erro }}</p> }
+    @if (recursoCriado) {
+      <section class="caixa-secundaria" aria-live="polite">
+        <h2>Guarde o código de consulta</h2>
+        <p>Este código não será exibido novamente. Ele é necessário para consultar o andamento sem entrar na conta.</p>
+        <p><strong>ID:</strong> <code>{{ recursoCriado.id }}</code></p>
+        <p><strong>Token:</strong> <code>{{ recursoCriado.token }}</code></p>
+      </section>
+    }
+
+    <hr />
+    <h2>Consultar recurso</h2>
+    <form (submit)="consultar($event)">
+      <label class="campo">
+        <span>ID do recurso</span>
+        <input [(ngModel)]="idConsulta" name="idConsulta" autocomplete="off" required />
+      </label>
+      <label class="campo">
+        <span>Token de consulta</span>
+        <input [(ngModel)]="tokenConsulta" name="tokenConsulta" autocomplete="off" required />
+      </label>
+      <button class="botao botao-contorno botao-largo" type="submit" [disabled]="carregando">
+        Consultar andamento
+      </button>
+    </form>
+    @if (consulta) {
+      <section class="caixa-secundaria" role="status">
+        <h3>Status: {{ consulta.situacao }}</h3>
+        @if (consulta.decisao) { <p><strong>Decisão:</strong> {{ consulta.decisao }}</p> }
+        @if (consulta.decididaEm) { <p>Atualizado em {{ consulta.decididaEm }}</p> }
+      </section>
+    }
+  </div>
+</section>

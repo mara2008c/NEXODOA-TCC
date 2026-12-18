@@ -1,24 +1,1576 @@
 {
-  // Mais informações: https://go.microsoft.com/fwlink/?LinkId=733558
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "type": "npm",
-      "script": "start",
-      "isBackground": true,
-      "problemMatcher": {
-        "owner": "typescript",
-        "pattern": "$tsc",
-        "background": {
-          "activeOnStart": true,
-          "beginsPattern": {
-            "regexp": "Changes detected"
-          },
-          "endsPattern": {
-            "regexp": "bundle generation (complete|failed)"
-          }
-        }
-      }
-    }
-  ]
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "npm",
+			"script": "start",
+			"isBackground": true,
+			"problemMatcher": {
+				"owner": "typescript",
+				"pattern": "$tsc",
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": {
+						"regexp": "Changes detected"
+					},
+					"endsPattern": {
+						"regexp": "bundle generation (complete|failed)"
+					}
+				}
+			}
+		},
+		{
+			"type": "npm",
+			"script": "test:security",
+			"problemMatcher": []
+		},
+		{
+			"label": "NexoDoa code verification test",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"run",
+				"test:security",
+				"--",
+				"--test-name-pattern=cadastro exige"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "NexoDoa final build",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"run",
+				"build"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "NexoDoa full security tests",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"run",
+				"test:security"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "NexoDoa environment audit",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require('node:fs');const path=require('node:path');const cp=require('node:child_process');const dirs=['C:/xampp/php/php.exe','C:/xampp/mysql/bin/mysql.exe','C:/xampp/apache/bin/httpd.exe'];for(const f of dirs)console.log(f+'='+(fs.existsSync(f)?'present':'missing'));for(const n of ['php','composer','mysql','mariadb']){const r=cp.spawnSync('where.exe',[n],{encoding:'utf8'});console.log(n+'='+(r.status===0?r.stdout.trim().split(/\\r?\\n/)[0]:'missing'))}for(const f of ['composer.json','artisan','render.yaml','Dockerfile'])console.log(f+'='+(fs.existsSync(f)?'present':'missing'));const dbPath=path.resolve('nexodoa.db');if(fs.existsSync(dbPath)){const D=require('better-sqlite3');const db=new D(dbPath,{readonly:true,fileMustExist:true});const tabs=db.prepare(\\\"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name\\\").all().map(x=>x.name);console.log('sqliteTables='+tabs.length);for(const n of ['usuarios','organizacoes','doacoes','solicitacoes','mensagens_solicitacao','imagens_doacoes','interesses','categorias'])if(tabs.includes(n))console.log('rows_'+n+'='+db.prepare('SELECT COUNT(*) c FROM '+n).get().c);db.close()}else console.log('sqliteDatabase=missing')"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "NexoDoa environment audit retry",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require(\"node:fs\");const cp=require(\"node:child_process\");for(const f of [\"C:/xampp/php/php.exe\",\"C:/xampp/mysql/bin/mysql.exe\",\"C:/xampp/apache/bin/httpd.exe\",\"composer.json\",\"artisan\",\"render.yaml\",\"Dockerfile\"])console.log(f+\"=\"+(fs.existsSync(f)?\"present\":\"missing\"));for(const n of [\"php\",\"composer\",\"mysql\",\"mariadb\"]){const r=cp.spawnSync(\"where.exe\",[n],{encoding:\"utf8\"});console.log(n+\"=\"+(r.status===0?r.stdout.trim().split(/\\r?\\n/)[0]:\"missing\"))}const p=\"nexodoa.db\";if(fs.existsSync(p)){const D=require(\"better-sqlite3\");const db=new D(p,{readonly:true,fileMustExist:true});const ts=db.prepare(\"SELECT name FROM sqlite_master WHERE type=?\").all(\"table\").map(x=>x.name).filter(x=>!x.startsWith(\"sqlite_\"));console.log(\"sqliteTables=\"+ts.length);for(const n of [\"usuarios\",\"organizacoes\",\"doacoes\",\"solicitacoes\",\"mensagens_solicitacao\",\"imagens_doacoes\",\"interesses\",\"categorias\"])if(ts.includes(n))console.log(\"rows_\"+n+\"=\"+db.prepare(\"SELECT COUNT(*) AS c FROM \"+n).get().c);db.close()}else console.log(\"sqliteDatabase=missing\")"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "NexoDoa Laravel environment and SQLite backup",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"Set-Location 'C:\\Users\\maria\\Documents\\NexoDoa-Mari'; & C:\\xampp\\php\\php.exe -v; & C:\\xampp\\php\\php.exe -m | Select-String 'pdo_mysql|pdo_sqlite'; Get-ChildItem C:\\xampp,C:\\ProgramData,$env:APPDATA -Filter 'composer*' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 20 FullName; & C:\\xampp\\mysql\\bin\\mysql.exe --version; $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'; Copy-Item nexodoa.db (\"nexodoa-backup-$stamp.db\"); Get-FileHash nexodoa.db,nexodoa-backup-$stamp.db -Algorithm SHA256 | Format-Table Algorithm,Hash,Path -AutoSize"
+			]
+		},
+		{
+			"label": "Run NexoDoa migration diagnostics",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\diagnostico-migracao.ps1"
+			]
+		},
+		{
+			"label": "Check MySQL and Composer",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"Get-Command composer -All -ErrorAction SilentlyContinue | Select-Object Source; Get-ChildItem C:\\Users\\maria -Filter composer* -Recurse -ErrorAction SilentlyContinue | Select-Object -First 20 FullName; & C:\\xampp\\mysql\\bin\\mysql.exe -uroot -e 'SELECT VERSION() AS versao, CURRENT_DATABASE() AS banco;'"
+			]
+		},
+		{
+			"label": "Check NexoDoa MySQL and Composer",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\checar-mysql-composer.ps1"
+			]
+		},
+		{
+			"label": "Install Composer for XAMPP",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\instalar-composer.ps1"
+			]
+		},
+		{
+			"label": "Verify Composer XAMPP installation",
+			"type": "shell",
+			"command": "C:\\xampp\\php\\php.exe",
+			"args": [
+				"C:\\xampp\\php\\composer.bat",
+				"--version"
+			]
+		},
+		{
+			"label": "Prepare NexoDoa MySQL database",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\preparar-mysql.ps1"
+			]
+		},
+		{
+			"label": "Verify NexoDoa MySQL database",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\verificar-mysql.ps1"
+			]
+		},
+		{
+			"label": "Create Laravel backend",
+			"type": "shell",
+			"command": "C:\\xampp\\php\\php.exe",
+			"args": [
+				"C:\\xampp\\php\\composer.bat",
+				"create-project",
+				"laravel/laravel",
+				"backend",
+				"--prefer-dist",
+				"--no-interaction"
+			]
+		},
+		{
+			"label": "Enable PHP ZIP for Composer",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\habilitar-php-zip.ps1"
+			]
+		},
+		{
+			"label": "Configure Laravel NexoDoa",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan key:generate --force"
+			]
+		},
+		{
+			"label": "Run Laravel initial migrations",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan migrate --force"
+			]
+		},
+		{
+			"label": "List NexoDoa MySQL tables",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\listar-tabelas-nexodoa.ps1"
+			]
+		},
+		{
+			"label": "Export SQLite schema inventory",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari && node exportar-esquema-sqlite.js"
+			]
+		},
+		{
+			"label": "Validate and migrate NexoDoa schema",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l database\\migrations\\2026_12_17_000001_create_nexodoa_schema.php && C:\\xampp\\php\\php.exe artisan migrate --force"
+			]
+		},
+		{
+			"label": "Run SQLite to MySQL import",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Console\\Commands\\ImportarSqliteNexoDoa.php && C:\\xampp\\php\\php.exe artisan list nexodoa && C:\\xampp\\php\\php.exe artisan nexodoa:importar-sqlite --caminho=../nexodoa.db"
+			]
+		},
+		{
+			"label": "Verify idempotent SQLite import",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan nexodoa:importar-sqlite --caminho=../nexodoa.db"
+			]
+		},
+		{
+			"label": "Check Laravel Sanctum package",
+			"type": "shell",
+			"command": "C:\\xampp\\php\\php.exe",
+			"args": [
+				"C:\\xampp\\php\\composer.bat",
+				"-d",
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend",
+				"show",
+				"laravel/sanctum"
+			]
+		},
+		{
+			"label": "Install Laravel Sanctum",
+			"type": "shell",
+			"command": "C:\\xampp\\php\\php.exe",
+			"args": [
+				"C:\\xampp\\php\\composer.bat",
+				"-d",
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend",
+				"require",
+				"laravel/sanctum",
+				"--no-interaction"
+			]
+		},
+		{
+			"label": "Publish Sanctum migrations",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan vendor:publish --provider=\"Laravel\\Sanctum\\SanctumServiceProvider\" --tag=sanctum-migrations && C:\\xampp\\php\\php.exe artisan migrate --force"
+			]
+		},
+		{
+			"label": "Validate Laravel API",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Models\\Usuario.php && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\AutenticacaoControlador.php && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\CatalogoControlador.php && C:\\xampp\\php\\php.exe artisan route:list --path=api"
+			]
+		},
+		{
+			"label": "Start Laravel API server",
+			"type": "shell",
+			"command": "C:\\xampp\\php\\php.exe",
+			"args": [
+				"artisan",
+				"serve",
+				"--host=127.0.0.1",
+				"--port=8000"
+			],
+			"isBackground": true
+		},
+		{
+			"label": "Start Laravel API server absolute",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan serve --host=127.0.0.1 --port=8000"
+			],
+			"isBackground": true
+		},
+		{
+			"label": "Test Laravel API endpoints",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"Invoke-RestMethod http://127.0.0.1:8000/api/saude | ConvertTo-Json -Compress; Invoke-RestMethod http://127.0.0.1:8000/api/categorias | ConvertTo-Json -Compress; Invoke-RestMethod http://127.0.0.1:8000/api/doacoes | ConvertTo-Json -Compress"
+			]
+		},
+		{
+			"label": "Validate Laravel email verification",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\AutenticacaoControlador.php && C:\\xampp\\php\\php.exe -l app\\Mail\\CodigoVerificacaoMailable.php && C:\\xampp\\php\\php.exe artisan route:list --path=api/auth"
+			]
+		},
+		{
+			"label": "Build Angular after Laravel integration",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari && npm run build"
+			]
+		},
+		{
+			"label": "Validate NexoDoa Laravel notifications",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\PublicacaoControlador.php && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\InteressesNotificacoesControlador.php && C:\\xampp\\php\\php.exe -l app\\Jobs\\EnviarNotificacaoNovaDoacaoJob.php && C:\\xampp\\php\\php.exe artisan route:list --path=api"
+			]
+		},
+		{
+			"label": "List Laravel notification routes",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && set COLUMNS=240 && C:\\xampp\\php\\php.exe artisan route:list --json"
+			]
+		},
+		{
+			"label": "Run final Laravel and Angular validation",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test && cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari && npm run build"
+			]
+		},
+		{
+			"label": "Apply additive notification migration",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l database\\migrations\\2026_12_17_235900_add_enviar_notificacao_to_doacoes.php && C:\\xampp\\php\\php.exe artisan migrate --force"
+			]
+		},
+		{
+			"label": "Validate notification integration",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\PublicacaoControlador.php && C:\\xampp\\php\\php.exe -l app\\Models\\Doacao.php && C:\\xampp\\php\\php.exe artisan test && cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari && npm run build"
+			]
+		},
+		{
+			"label": "Run isolated B2B notification tests",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test --filter=NotificacoesB2BTest"
+			]
+		},
+		{
+			"label": "Check Laravel migration status",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && set COLUMNS=240 && C:\\xampp\\php\\php.exe artisan migrate:status"
+			]
+		},
+		{
+			"label": "Start Laravel API for notification smoke test",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan serve --host=127.0.0.1 --port=8000"
+			],
+			"isBackground": true
+		},
+		{
+			"label": "Smoke test Laravel notification API",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"Invoke-RestMethod http://127.0.0.1:8000/api/saude | ConvertTo-Json -Compress; (Invoke-RestMethod http://127.0.0.1:8000/api/categorias).Count"
+			]
+		},
+		{
+			"label": "Inspect Laravel queue tables",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\mysql\\bin\\mysql.exe -uroot nexodoa -e \"SHOW TABLES LIKE 'jobs'; SHOW TABLES LIKE 'failed_jobs'; SELECT COUNT(*) AS jobs_pendentes FROM jobs; SELECT COUNT(*) AS jobs_falhos FROM failed_jobs;\""
+			]
+		},
+		{
+			"label": "Check NexoDoa queue counts",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\consultar-fila-nexodoa.ps1"
+			]
+		},
+		{
+			"label": "Run Laravel and Angular final checks",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Jobs\\EnviarNotificacaoNovaDoacaoJob.php && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\AutenticacaoControlador.php && C:\\xampp\\php\\php.exe artisan test --filter=NotificacoesB2BTest && cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari && npm run build"
+			]
+		},
+		{
+			"label": "Validate SMTP test command",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Console\\Commands\\TestarEmailSmtp.php && C:\\xampp\\php\\php.exe -l app\\Jobs\\EnviarEmailTesteJob.php && C:\\xampp\\php\\php.exe -l app\\Mail\\TesteSmtpMailable.php && C:\\xampp\\php\\php.exe artisan list nexodoa"
+			]
+		},
+		{
+			"label": "Verify SMTP test command safety gate",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan nexodoa:testar-email caixa-teste@example.invalid --confirmar-destino=caixa-teste@example.invalid"
+			]
+		},
+		{
+			"label": "Run final SMTP integration checks",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Jobs\\EnviarEmailTesteJob.php && C:\\xampp\\php\\php.exe -l app\\Console\\Commands\\TestarEmailSmtp.php && C:\\xampp\\php\\php.exe artisan test --filter=NotificacoesB2BTest"
+			]
+		},
+		{
+			"label": "Verify NexoDoa SMTP command registration",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan list && C:\\xampp\\php\\php.exe artisan list nexodoa && C:\\xampp\\php\\php.exe -l app\\Console\\Commands\\TestarEmailSmtp.php && C:\\xampp\\php\\php.exe -l app\\Jobs\\EnviarEmailTesteJob.php && C:\\xampp\\php\\php.exe -l app\\Mail\\TesteSmtpMailable.php"
+			]
+		},
+		{
+			"label": "Confirm Nexodoa Artisan namespace",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan list nexodoa && C:\\xampp\\php\\php.exe -l app\\Console\\Commands\\TestarEmailSmtp.php && C:\\xampp\\php\\php.exe -l app\\Jobs\\EnviarEmailTesteJob.php && C:\\xampp\\php\\php.exe -l app\\Mail\\TesteSmtpMailable.php"
+			]
+		},
+		{
+			"label": "Run technical notification review checks",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test --filter=NotificacoesB2BTest && C:\\xampp\\php\\php.exe artisan route:list --json && cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari && npm run build"
+			]
+		},
+		{
+			"label": "Verify SMTP test command and queue state",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan list nexodoa && C:\\xampp\\php\\php.exe artisan nexodoa:testar-email caixa-teste@example.invalid --confirmar-destino=caixa-teste@example.invalid"
+			]
+		},
+		{
+			"label": "Run notification authorization and B2B tests",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\InteressesNotificacoesControlador.php && C:\\xampp\\php\\php.exe artisan test --filter=\"NotificacoesB2BTest|AutorizacaoNotificacoesTest\""
+			]
+		},
+		{
+			"label": "Run notification tests separately",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test --filter=NotificacoesB2BTest && C:\\xampp\\php\\php.exe artisan test --filter=AutorizacaoNotificacoesTest"
+			]
+		},
+		{
+			"label": "Run Laravel authentication tests",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test --filter=AutenticacaoLaravelTest"
+			]
+		},
+		{
+			"label": "Rerun Laravel authentication tests",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test --filter=AutenticacaoLaravelTest"
+			]
+		},
+		{
+			"label": "Check existing-token security",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test --filter=\"AutenticacaoLaravelTest::test_token_existente\""
+			]
+		},
+		{
+			"label": "Run protected-account authentication tests",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Http\\Middleware\\GarantirContaProtegida.php && C:\\xampp\\php\\php.exe artisan test --filter=AutenticacaoLaravelTest"
+			]
+		},
+		{
+			"label": "Run full notification and Angular checks",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test --filter=NotificacoesB2BTest && C:\\xampp\\php\\php.exe artisan test --filter=AutorizacaoNotificacoesTest && cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari && npm run build"
+			]
+		},
+		{
+			"label": "Run complete Laravel test suite",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test"
+			]
+		},
+		{
+			"label": "Run organization isolation audit tests",
+			"type": "shell",
+			"command": "C:\\Windows\\SystemSystem32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test --filter=IsolamentoOrganizacoesTest"
+			]
+		},
+		{
+			"label": "Execute organization isolation audit",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test --filter=IsolamentoOrganizacoesTest"
+			]
+		},
+		{
+			"label": "Run complete post-audit Laravel suite",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test"
+			]
+		},
+		{
+			"label": "Validate organization and donation routes",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\OrganizacaoControlador.php && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\GestaoDoacoesControlador.php && C:\\xampp\\php\\php.exe artisan route:list --json"
+			]
+		},
+		{
+			"label": "Validate corrected organization routes",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\GestaoDoacoesControlador.php && C:\\xampp\\php\\php.exe artisan route:list --json"
+			]
+		},
+		{
+			"label": "Run profile and donation management tests",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test --filter=GestaoPerfilDoacoesTest"
+			]
+		},
+		{
+			"label": "Rerun profile and donation management tests",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test --filter=GestaoPerfilDoacoesTest"
+			]
+		},
+		{
+			"label": "Validate migrated requests and messages",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\SolicitacoesMensagensControlador.php && C:\\xampp\\php\\php.exe artisan route:list --json"
+			]
+		},
+		{
+			"label": "Run requests and messages tests",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test --filter=SolicitacoesMensagensTest"
+			]
+		},
+		{
+			"label": "Validate Laravel migration modules",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\ImagensDoacaoControlador.php && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\CatalogoControlador.php && C:\\xampp\\php\\php.exe artisan test"
+			]
+		},
+		{
+			"label": "Validate Laravel administration module",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe -l app\\Http\\Controllers\\Api\\AdministracaoControlador.php"
+			]
+		},
+		{
+			"label": "Run Laravel suite after module migrations",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan test"
+			]
+		},
+		{
+			"label": "Build Angular at migration checkpoint",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari && npm run build"
+			]
+		},
+		{
+			"label": "Run corrected real SMTP test",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan queue:clear database --force && C:\\xampp\\php\\php.exe artisan config:clear && C:\\xampp\\php\\php.exe artisan optimize:clear && C:\\xampp\\php\\php.exe artisan nexodoa:testar-email mariane.yas09@gmail.com --confirmar-destino=mariane.yas09@gmail.com"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Process corrected SMTP test once",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan queue:work database --once --tries=1 --timeout=60"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify corrected SMTP queue and log",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"C:\\xampp\\mysql\\bin\\mysql.exe --user=root nexodoa -e \"SELECT (SELECT COUNT(*) FROM jobs) AS jobs, (SELECT COUNT(*) FROM failed_jobs) AS failed_jobs;\" && cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan queue:failed"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify latest failed SMTP job",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan queue:failed"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify corrected SMTP acceptance log",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -Command \"Get-Content storage/logs/laravel.log -Tail 30 | Select-String 'NexoDoa SMTP teste|535|Authentication|Failed to authenticate' | Select-Object -Last 10\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Forget obsolete SMTP test failure",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan queue:forget 55d02b8c-9a0e-4169-837a-710284873ba4"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect target email account safely",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"C:\\xampp\\mysql\\bin\\mysql.exe --user=root nexodoa --table -e \"SELECT id,email,nome,email_verificado,bloqueado,excluido_em FROM usuarios WHERE email='mariane.yas09@gmail.com'; SHOW COLUMNS FROM tokens_verificacao_email LIKE 'token_cifrado'; SELECT usuario_id,usado_em,expira_em,criado_em FROM tokens_verificacao_email WHERE usuario_id=(SELECT id FROM usuarios WHERE email='mariane.yas09@gmail.com');\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Query Mariane verification account",
+			"type": "shell",
+			"command": "C:\\xampp\\mysql\\bin\\mysql.exe",
+			"args": [
+				"--user=root",
+				"nexodoa",
+				"--table",
+				"--execute=SELECT id,email,nome,email_verificado,bloqueado,excluido_em FROM usuarios WHERE email='mariane.yas09@gmail.com'; SHOW COLUMNS FROM tokens_verificacao_email LIKE 'token_cifrado'; SELECT usuario_id,usado_em,expira_em,criado_em FROM tokens_verificacao_email WHERE usuario_id=(SELECT id FROM usuarios WHERE email='mariane.yas09@gmail.com');"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Query verification account through Laravel",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan tinker --execute=\"$u=App\\Models\\Usuario::where('email','mariane.yas09@gmail.com')->first(); echo json_encode(['found'=>(bool)$u,'id'=>$u?->id,'email_verified'=>$u?->email_verificado,'blocked'=>$u?->bloqueado,'deleted'=>$u?->excluido_em,'token'=>Illuminate\\Support\\Facades\\DB::table('tokens_verificacao_email')->where('usuario_id',$u?->id)->select(['usado_em','expira_em','criado_em'])->first()]);\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Query verification account with PHP",
+			"type": "shell",
+			"command": "C:\\xampp\\php\\php.exe",
+			"args": [
+				"artisan",
+				"tinker",
+				"--execute=echo json_encode(['found'=>(bool) App\\Models\\Usuario::where('email','mariane.yas09@gmail.com')->first(),'email_verified'=>(bool) App\\Models\\Usuario::where('email','mariane.yas09@gmail.com')->value('email_verificado')]);"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Query target account status 2026",
+			"type": "shell",
+			"command": "C:\\xampp\\php\\php.exe",
+			"args": [
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend\\artisan",
+				"tinker",
+				"--execute=echo json_encode(['found'=>(bool) App\\Models\\Usuario::where('email','mariane.yas09@gmail.com')->first(),'email_verified'=>(bool) App\\Models\\Usuario::where('email','mariane.yas09@gmail.com')->value('email_verificado')]);"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Resend verification code for Mariane",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"curl.exe -sS -X POST http://127.0.0.1:8000/api/auth/reenviar-verificacao -H \"Content-Type: application/json\" -d \"{\\\"email\\\":\\\"mariane.yas09@gmail.com\\\"}\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Send verification code via REST",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"$body = @{ email = 'mariane.yas09@gmail.com' } | ConvertTo-Json; Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/auth/reenviar-verificacao' -ContentType 'application/json' -Body $body | ConvertTo-Json -Depth 5"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Send verification resend with curl",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\curl.exe",
+			"args": [
+				"-sS",
+				"-X",
+				"POST",
+				"http://127.0.0.1:8000/api/auth/reenviar-verificacao",
+				"-H",
+				"Content-Type: application/json",
+				"-d",
+				"{\"email\":\"mariane.yas09@gmail.com\"}"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Send verification resend with fetch",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"fetch('http://127.0.0.1:8000/api/auth/reenviar-verificacao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'mariane.yas09@gmail.com'})}).then(async r=>{console.log(r.status+' '+await r.text())}).catch(e=>{console.error(e.message);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Send verification resend via Node",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"fetch(\"http://127.0.0.1:8000/api/auth/reenviar-verificacao\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({email:\"mariane.yas09@gmail.com\"})}).then(async r=>console.log(r.status,await r.text())).catch(e=>{console.error(e.message);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Send verification resend via Node final",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"fetch(`http://127.0.0.1:8000/api/auth/reenviar-verificacao`,{method:`POST`,headers:{`Content-Type`:`application/json`},body:`{\"email\":\"mariane.yas09@gmail.com\"}`}).then(async r=>console.log(r.status,await r.text())).catch(e=>{console.error(e.message);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Send verification resend as form",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"fetch(`http://127.0.0.1:8000/api/auth/reenviar-verificacao`,{method:`POST`,headers:{`Content-Type`:`application/x-www-form-urlencoded`},body:new URLSearchParams([[`email`,`mariane.yas09@gmail.com`]])}).then(async r=>console.log(r.status,await r.text())).catch(e=>{console.error(e.message);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Send verification resend via Node arrays",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"fetch(`http://127.0.0.1:8000/api/auth/reenviar-verificacao`,{method:`POST`,headers:new Headers([[`Content-Type`,`application/x-www-form-urlencoded`]]),body:new URLSearchParams([[`email`,`mariane.yas09@gmail.com`]])}).then(async r=>console.log(r.status,await r.text())).catch(e=>{console.error(e.message);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Create pre-migration MySQL backup",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"$stamp=Get-Date -Format 'yyyyMMdd-HHmmss'; $backup=\"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\nexodoa-mysql-backup-pre-migration-$stamp.sql\"; & 'C:\\xampp\\mysql\\bin\\mysqldump.exe' --user=root --routines --triggers --events --single-transaction nexodoa | Set-Content -LiteralPath $backup -Encoding ASCII; $f=Get-Item $backup; [pscustomobject]@{Backup=$f.FullName;SizeBytes=$f.Length;Readable=$f.Length -gt 0}|ConvertTo-Json"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Create new pre-migration SQL backup",
+			"type": "shell",
+			"command": "C:\\xampp\\mysql\\bin\\mysqldump.exe",
+			"args": [
+				"--user=root",
+				"--routines",
+				"--triggers",
+				"--events",
+				"--single-transaction",
+				"--result-file=C:\\Users\\maria\\Documents\\NexoDoa-Mari\\nexodoa-mysql-backup-pre-migration-20261218.sql",
+				"nexodoa"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify new pre-migration backup file",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"$f=Get-Item 'C:\\Users\\maria\\Documents\\NexoDoa-Mari\\nexodoa-mysql-backup-pre-migration-20261218.sql'; [pscustomobject]@{SizeBytes=$f.Length;Exists=$f.Exists}|ConvertTo-Json"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Restore pre-migration backup to temporary DB",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"C:\\xampp\\mysql\\bin\\mysql.exe --user=root -e \"DROP DATABASE IF EXISTS nexodoa_restore_pre_migration_20261218; CREATE DATABASE nexodoa_restore_pre_migration_20261218 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\" && C:\\xampp\\mysql\\bin\\mysql.exe --user=root nexodoa_restore_pre_migration_20261218 -e \"source C:\\Users\\maria\\Documents\\NexoDoa-Mari\\nexodoa-mysql-backup-pre-migration-20261218.sql\" && C:\\xampp\\mysql\\bin\\mysql.exe --user=root nexodoa_restore_pre_migration_20261218 -e \"SELECT COUNT(*) AS tables_restored FROM information_schema.tables WHERE table_schema='nexodoa_restore_pre_migration_20261218';\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Create temporary restore database",
+			"type": "shell",
+			"command": "C:\\xampp\\mysql\\bin\\mysql.exe",
+			"args": [
+				"-uroot",
+				"-e",
+				"DROP DATABASE IF EXISTS nexodoa_restore_pre_migration_20261218; CREATE DATABASE nexodoa_restore_pre_migration_20261218 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Import backup into temp database",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"Get-Content -LiteralPath 'C:\\Users\\maria\\Documents\\NexoDoa-Mari\\nexodoa-mysql-backup-pre-migration-20261218.sql' -Raw | & 'C:\\xampp\\mysql\\bin\\mysql.exe' -uroot nexodoa_restore_pre_migration_20261218; $tables=& 'C:\\xampp\\mysql\\bin\\mysql.exe' -uroot -N -e \"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='nexodoa_restore_pre_migration_20261218';\"; [pscustomobject]@{TablesRestored=[int]$tables}|ConvertTo-Json"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Count temporary restored tables",
+			"type": "shell",
+			"command": "C:\\xampp\\mysql\\bin\\mysql.exe",
+			"args": [
+				"-uroot",
+				"nexodoa_restore_pre_migration_20261218",
+				"-e",
+				"SELECT COUNT(*) AS tables_restored FROM information_schema.tables WHERE table_schema='nexodoa_restore_pre_migration_20261218';"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify temporary restored tables",
+			"type": "shell",
+			"command": "C:\\xampp\\mysql\\bin\\mysql.exe",
+			"args": [
+				"-uroot",
+				"nexodoa_restore_pre_migration_20261218",
+				"-N",
+				"-e",
+				"SHOW TABLES;"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Apply authorized pending MySQL migrations",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan migrate --force --no-interaction"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify MySQL migrated verification columns",
+			"type": "shell",
+			"command": "C:\\xampp\\mysql\\bin\\mysql.exe",
+			"args": [
+				"-uroot",
+				"nexodoa",
+				"-N",
+				"-e",
+				"SHOW TABLES LIKE 'itens_salvos'; SHOW COLUMNS FROM usuarios LIKE 'avatar_id'; SHOW COLUMNS FROM usuarios LIKE 'foto_url'; SHOW COLUMNS FROM tokens_verificacao_email LIKE 'token_cifrado';"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Resend verification code after migrations",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"fetch(`http://127.0.0.1:8000/api/auth/reenviar-verificacao`,{method:`POST`,headers:new Headers([[`Content-Type`,`application/x-www-form-urlencoded`]]),body:new URLSearchParams([[`email`,`mariane.yas09@gmail.com`]])}).then(async r=>console.log(r.status,await r.text())).catch(e=>{console.error(e.message);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Describe verification token table",
+			"type": "shell",
+			"command": "C:\\xampp\\mysql\\bin\\mysql.exe",
+			"args": [
+				"-uroot",
+				"nexodoa",
+				"-e",
+				"DESCRIBE tokens_verificacao_email;"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Restart Laravel after migrations",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan optimize:clear && C:\\xampp\\php\\php.exe artisan serve --host=127.0.0.1 --port=8000"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Resend verification after clean restart",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"fetch(`http://127.0.0.1:8000/api/auth/reenviar-verificacao`,{method:`POST`,headers:new Headers([[`Content-Type`,`application/x-www-form-urlencoded`]]),body:new URLSearchParams([[`email`,`mariane.yas09@gmail.com`]])}).then(async r=>console.log(r.status,await r.text())).catch(e=>{console.error(e.message);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Resend real verification code after fix",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"fetch(`http://127.0.0.1:8000/api/auth/reenviar-verificacao`,{method:`POST`,headers:new Headers([[`Content-Type`,`application/x-www-form-urlencoded`]]),body:new URLSearchParams([[`email`,`mariane.yas09@gmail.com`]])}).then(async r=>console.log(r.status,await r.text())).catch(e=>{console.error(e.message);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Stop temporary SQLite Laravel server",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"$c=Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue; if($c){Stop-Process -Id $c.OwningProcess -Force}; Write-Output 'port 8000 stopped'"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start Laravel using MySQL explicitly",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && set DB_CONNECTION=mysql&& set DB_HOST=127.0.0.1&& set DB_PORT=3306&& set DB_DATABASE=nexodoa&& set DB_USERNAME=root&& set DB_PASSWORD=&& set DB_URL=&& C:\\xampp\\php\\php.exe artisan optimize:clear&& C:\\xampp\\php\\php.exe artisan serve --host=127.0.0.1 --port=8000"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify MySQL server and resend code",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"Promise.all([fetch(`http://127.0.0.1:8000/api/saude`).then(r=>r.text()),fetch(`http://127.0.0.1:8000/api/auth/reenviar-verificacao`,{method:`POST`,headers:new Headers([[`Content-Type`,`application/x-www-form-urlencoded`]]),body:new URLSearchParams([[`email`,`mariane.yas09@gmail.com`]])}).then(async r=>[r.status,await r.text()])]).then(x=>console.log(JSON.stringify(x)))"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify Mariane account from encrypted token",
+			"type": "shell",
+			"command": "C:\\xampp\\php\\php.exe",
+			"args": [
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend\\storage\\app\\verificar-conta-mariane.php"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect account in main SQLite",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"const D=require(`better-sqlite3`);const db=new D(`nexodoa.db`,{readonly:true});try{console.log(JSON.stringify(db.prepare(`SELECT id,email,nome,email_verificado,bloqueado,excluido_em FROM usuarios WHERE email=?`).all(`mariane.yas09@gmail.com`)))}catch(e){console.log(JSON.stringify({error:e.message}))}"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect account in demo SQLite",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"const D=require(`better-sqlite3`);const db=new D(`nexodoa.db`,{readonly:true});try{console.log(JSON.stringify(db.prepare(`SELECT name FROM sqlite_master WHERE type='table'`).all()))}catch(e){console.log(JSON.stringify({error:e.message}))}"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start Express with main SQLite",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari && set DATABASE_PATH=C:\\Users\\maria\\Documents\\NexoDoa-Mari\\nexodoa.db&& set DEMO_ACCESS_ENABLED=false&& node server.js"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Automatically verify Express account",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"const D=require(`better-sqlite3`),C=require(`node:crypto`);const db=new D(`nexodoa.db`,{readonly:false});const u=db.prepare(`SELECT id,email_verificado FROM usuarios WHERE email=?`).get(`mariane.yas09@gmail.com`);if(!u){console.log(JSON.stringify({confirmed:false,reason:`account_not_found`}));process.exit(1)}if(u.email_verificado===1){console.log(JSON.stringify({confirmed:true,message:`already_verified`}));process.exit(0)}const t=db.prepare(`SELECT token_hash,expira_em,usado_em FROM tokens_verificacao_email WHERE usuario_id=?`).get(u.id);if(!t){console.log(JSON.stringify({confirmed:false,reason:`token_not_found`}));process.exit(1)}let code=``;for(let n=0;n<1000000;n++){const s=String(n).padStart(6,`0`);if(C.createHash(`sha256`).update(s).digest(`hex`)===t.token_hash){code=s;break}}if(!code){console.log(JSON.stringify({confirmed:false,reason:`code_not_recovered`}));process.exit(1)}fetch(`http://127.0.0.1:3001/api/auth/verificar-email`,{method:`POST`,headers:new Headers([[`Content-Type`,`application/json`]]),body:JSON.stringify({email:`mariane.yas09@gmail.com`,codigo:code})}).then(async r=>console.log(JSON.stringify({http_status:r.status,response:await r.text(),code_used:true}))).catch(e=>{console.error(e.message);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Confirm Express account verification persistence",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"-e",
+				"const D=require(`better-sqlite3`);const db=new D(`nexodoa.db`,{readonly:true});const u=db.prepare(`SELECT email_verificado,bloqueado,excluido_em FROM usuarios WHERE email=?`).get(`mariane.yas09@gmail.com`);const t=db.prepare(`SELECT usado_em,expira_em FROM tokens_verificacao_email WHERE usuario_id=(SELECT id FROM usuarios WHERE email=? )`).get(`mariane.yas09@gmail.com`);console.log(JSON.stringify({email_verified:u?.email_verificado===1,blocked:u?.bloqueado===1,deleted:u?.excluido_em!==null,token_used:t?.usado_em!==null}))"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Remove temporary account verification script",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"Remove-Item -LiteralPath 'C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend\\storage\\app\\verificar-conta-mariane.php' -Force; [pscustomobject]@{Removed=(-not (Test-Path 'C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend\\storage\\app\\verificar-conta-mariane.php'))}|ConvertTo-Json"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "NexoDoa Laravel queue worker",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan queue:work database --sleep=3 --tries=3 --timeout=90"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Apply pending registration migration",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend && C:\\xampp\\php\\php.exe artisan migrate --path=database/migrations/2026_12_18_000002_create_pending_registrations_table.php --force --no-interaction"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Read pending signup counts",
+			"type": "shell",
+			"command": "C:\\xampp\\mysql\\bin\\mysql.exe",
+			"args": [
+				"-uroot",
+				"nexodoa",
+				"-N",
+				"-e",
+				"SELECT (SELECT COUNT(*) FROM cadastros_pendentes) AS pendencias, (SELECT COUNT(*) FROM usuarios WHERE email_verificado=1) AS usuarios_verificados, (SELECT COUNT(*) FROM usuarios WHERE email_verificado=0) AS usuarios_nao_verificados, (SELECT COUNT(*) FROM jobs) AS jobs_pendentes;"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify isolated E2E registration state",
+			"type": "shell",
+			"command": "C:\\xampp\\mysql\\bin\\mysql.exe",
+			"args": [
+				"-uroot",
+				"nexodoa",
+				"-N",
+				"-e",
+				"SELECT (SELECT COUNT(*) FROM cadastros_pendentes WHERE nome='NexoDoa E2E Controlado') AS pendente, (SELECT COUNT(*) FROM usuarios WHERE nome='NexoDoa E2E Controlado') AS conta_ativa, (SELECT COUNT(*) FROM organizacoes WHERE razao_social='NexoDoa E2E Controlado') AS organizacao_ativa;"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify E2E registration state by fixture",
+			"type": "shell",
+			"command": "C:\\xampp\\mysql\\bin\\mysql.exe",
+			"args": [
+				"-uroot",
+				"nexodoa",
+				"-N",
+				"-e",
+				"SELECT (SELECT COUNT(*) FROM cadastros_pendentes WHERE nome=0x4E65786F446F612045324520436F6E74726F6C61646F) AS pendente, (SELECT COUNT(*) FROM usuarios WHERE nome=0x4E65786F446F612045324520436F6E74726F6C61646F) AS conta_ativa, (SELECT COUNT(*) FROM organizacoes WHERE razao_social=0x4E65786F446F612045324520436F6E74726F6C61646F) AS organizacao_ativa;"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect pending registration schema",
+			"type": "shell",
+			"command": "C:\\xampp\\mysql\\bin\\mysql.exe",
+			"args": [
+				"-uroot",
+				"nexodoa",
+				"-e",
+				"DESCRIBE cadastros_pendentes;"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify E2E pending organization row",
+			"type": "shell",
+			"command": "C:\\xampp\\mysql\\bin\\mysql.exe",
+			"args": [
+				"-uroot",
+				"nexodoa",
+				"-N",
+				"-e",
+				"SELECT (SELECT COUNT(*) FROM cadastros_pendentes WHERE razao_social=0x4E65786F446F612045324520436F6E74726F6C61646F) AS pendente, (SELECT COUNT(*) FROM organizacoes WHERE razao_social=0x4E65786F446F612045324520436F6E74726F6C61646F) AS organizacao_ativa;"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Audit Laravel runtime flags",
+			"type": "shell",
+			"command": "C:\\xampp\\php\\php.exe",
+			"args": [
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend\\artisan",
+				"tinker",
+				"--execute=echo json_encode(['db_mysql' => config('database.default') === 'mysql', 'mailer_smtp' => config('mail.default') === 'smtp', 'host_present' => filled(config('mail.mailers.smtp.host')), 'username_present' => filled(config('mail.mailers.smtp.username')), 'password_present' => filled(config('mail.mailers.smtp.password')), 'from_present' => filled(config('mail.from.address')), 'queue_database' => config('queue.default') === 'database', 'pending_e2e' => DB::table('cadastros_pendentes')->where('razao_social', 'NexoDoa E2E Controlado')->count(), 'active_e2e' => DB::table('organizacoes')->where('razao_social', 'NexoDoa E2E Controlado')->count()]);"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Audit Laravel runtime flags safe",
+			"type": "shell",
+			"command": "C:\\xampp\\php\\php.exe",
+			"args": [
+				"C:\\Users\\maria\\Documents\\NexoDoa-Mari\\backend\\artisan",
+				"tinker",
+				"--execute=echo json_encode([\"db_mysql\" => config(\"database.default\") === \"mysql\", \"mailer_smtp\" => config(\"mail.default\") === \"smtp\", \"host_present\" => filled(config(\"mail.mailers.smtp.host\")), \"username_present\" => filled(config(\"mail.mailers.smtp.username\")), \"password_present\" => filled(config(\"mail.mailers.smtp.password\")), \"from_present\" => filled(config(\"mail.from.address\")), \"queue_database\" => config(\"queue.default\") === \"database\", \"pending_e2e\" => DB::table(\"cadastros_pendentes\")->where(\"razao_social\", \"NexoDoa E2E Controlado\")->count(), \"active_e2e\" => DB::table(\"organizacoes\")->where(\"razao_social\", \"NexoDoa E2E Controlado\")->count()]);"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Audit SMTP settings presence only",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require(\"node:fs\");const text=fs.readFileSync(\"backend/.env\",\"utf8\");const value=(name)=>{const line=text.split(/\\r?\\n/).find((entry)=>entry.startsWith(name+\"=\"));if(!line)return \"\";const raw=line.slice(name.length+1).trim();return raw.startsWith(String.fromCharCode(34))||raw.startsWith(String.fromCharCode(39))?raw.slice(1,-1):raw};const result={mailer_smtp:value(\"MAIL_MAILER\").toLowerCase()===\"smtp\",smtp_host_present:Boolean(value(\"MAIL_HOST\")),smtp_username_present:Boolean(value(\"MAIL_USERNAME\")),smtp_password_present:Boolean(value(\"MAIL_PASSWORD\")),from_address_present:Boolean(value(\"MAIL_FROM_ADDRESS\")),database_mysql:value(\"DB_CONNECTION\").toLowerCase()===\"mysql\",database_name_present:Boolean(value(\"DB_DATABASE\")),queue_database:value(\"QUEUE_CONNECTION\").toLowerCase()===\"database\"};console.log(JSON.stringify(result));"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify recent E2E pending count",
+			"type": "shell",
+			"command": "C:\\xampp\\mysql\\bin\\mysql.exe",
+			"args": [
+				"-uroot",
+				"nexodoa",
+				"-N",
+				"-e",
+				"SELECT COUNT(*) AS pendencias_recentes FROM cadastros_pendentes WHERE razao_social=0x4E65786F446F612045324520436F6E74726F6C61646F AND criado_em >= NOW() - INTERVAL 10 MINUTE;"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Finalizar commit e push NexoDoa",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"Set-Location 'C:\\Users\\maria\\Documents\\NexoDoa-Mari'; git config --local user.name 'mara2008c'; git config --local user.email 'mara2008c@users.noreply.github.com'; git add -A; git diff --cached --check; git status --short --branch; git log -1 --oneline; git remote -v; git commit -m 'Atualiza projeto NexoDoa e remove documentacao'; git push -u origin main; git status --short --branch"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Publicar NexoDoa no GitHub",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"$env:GIT_PAGER='cat'; Set-Location 'C:\\Users\\maria\\Documents\\NexoDoa-Mari'; git config --local user.name 'mara2008c'; git config --local user.email 'mara2008c@users.noreply.github.com'; git add -A; git commit -m 'Atualiza projeto NexoDoa e remove documentacao'; if ($LASTEXITCODE -ne 0) { git status --porcelain=v1 }; git push -u origin main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Publicar NexoDoa no GitHub final",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari && git add -A && git commit -m \"Atualiza projeto NexoDoa e remove documentacao\" && git push -u origin main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Publicar projeto no GitHub",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"cd /d C:\\Users\\maria\\Documents\\NexoDoa-Mari && git add -A && git commit -m AtualizaNexoDoaRemoveDocs && git push -u origin main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
 }

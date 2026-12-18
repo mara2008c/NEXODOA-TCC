@@ -1,11 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import {
   FormBuilder,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { finalize, firstValueFrom, timeout } from 'rxjs';
 import { CatalogoServico } from '../../servicos/catalogo.servico';
 import { CategoriaCatalogo, DoacaoCatalogo } from '../../modelos/catalogo';
 
@@ -18,6 +18,7 @@ import { CategoriaCatalogo, DoacaoCatalogo } from '../../modelos/catalogo';
 export class Publicar implements OnInit {
   private readonly formulario = inject(FormBuilder).nonNullable;
   protected readonly catalogo = inject(CatalogoServico);
+  private readonly alteracoes = inject(ChangeDetectorRef);
   protected readonly formularioDoacao = this.formulario.group({
     titulo: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     descricao: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(2000)]],
@@ -28,6 +29,7 @@ export class Publicar implements OnInit {
     cidade: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
     estado: ['', [Validators.required, Validators.pattern(/^[a-zA-Z]{2}$/)]],
     expiraEm: [''],
+    enviarNotificacao: [true],
   });
 
   protected categorias: CategoriaCatalogo[] = [];
@@ -49,6 +51,7 @@ export class Publicar implements OnInit {
       );
     } finally {
       this.carregandoCategorias = false;
+      this.alteracoes.detectChanges();
     }
   }
 
@@ -101,13 +104,23 @@ export class Publicar implements OnInit {
           quantidade: `${dados.quantidade.trim()} ${dados.unidade}`,
           cidade: dados.cidade.trim(),
           estado: dados.estado.trim().toUpperCase(),
+          enviarNotificacao: dados.enviarNotificacao,
           ...(expiraEm ? { expiraEm } : {}),
-        }),
+        }).pipe(
+          timeout(30000),
+          finalize(() => {
+            this.enviando = false;
+          }),
+        ),
       );
       this.doacaoCriada = resultado;
       this.falhasNotificacao = resultado.notificacoes.falhas;
       this.formularioDoacao.disable();
-      await this.enviarArquivosSelecionados();
+      if (this.arquivos.length > 0) {
+        await this.enviarArquivosSelecionados();
+      } else {
+        this.mensagem = 'Doação publicada com sucesso.';
+      }
     } catch (erro) {
       this.erro = this.catalogo.mensagemErro(
         erro,
@@ -135,7 +148,12 @@ export class Publicar implements OnInit {
     for (const arquivo of this.arquivos) {
       try {
         await firstValueFrom(
-          this.catalogo.adicionarImagem(this.doacaoCriada!.id, arquivo),
+          this.catalogo.adicionarImagem(this.doacaoCriada!.id, arquivo).pipe(
+            timeout(30000),
+            finalize(() => {
+              this.enviando = false;
+            }),
+          ),
         );
       } catch (erro) {
         pendentes.push(arquivo);
@@ -155,6 +173,7 @@ export class Publicar implements OnInit {
       if (this.falhasNotificacao > 0) {
         this.erro += ` ${this.falhasNotificacao} notificação(ões) por e-mail também falharam; as tentativas foram registradas.`;
       }
+      this.alteracoes.detectChanges();
       return;
     }
     this.formularioDoacao.disable();
@@ -165,5 +184,6 @@ export class Publicar implements OnInit {
     } else {
       this.mensagem = 'Doação publicada e imagens enviadas com sucesso.';
     }
+    this.alteracoes.detectChanges();
   }
 }

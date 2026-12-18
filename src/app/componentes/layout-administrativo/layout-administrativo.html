@@ -24,7 +24,13 @@
       routerLink="/administracao/perfil"
       routerLinkActive="ativo"
     >
-      <span class="avatar-visitante" aria-hidden="true">A</span>
+      <span class="avatar-visitante" aria-hidden="true">
+        @if (avatarUri(); as foto) {
+          <img [src]="foto" alt="" />
+        } @else {
+          A
+        }
+      </span>
       <span>
         <strong>{{ autenticacao.usuario()?.nome ?? 'Administrador' }}</strong>
         <small>{{ autenticacao.usuario()?.email }}</small>

@@ -61,6 +61,10 @@
         <span>Imagens (opcional, até 5 MB cada)</span>
         <input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="selecionarArquivos($event)" />
       </label>
+      <label class="campo campo-largo campo-notificacao">
+        <input formControlName="enviarNotificacao" type="checkbox" />
+        <span>Enviar notificação por e-mail às organizações compatíveis</span>
+      </label>
     </div>
 
     @if (carregandoCategorias) {
